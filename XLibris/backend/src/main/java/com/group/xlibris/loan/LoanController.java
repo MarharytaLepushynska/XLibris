@@ -1,5 +1,6 @@
 package com.group.xlibris.loan;
 
+import com.group.xlibris.audit.AuditRequest;
 import com.group.xlibris.loan.dto.LoanRequest;
 import com.group.xlibris.loan.dto.LoanResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -66,6 +67,7 @@ public class LoanController {
             @ApiResponse(responseCode = "201", description = "Book loan successfully created"),
             @ApiResponse(responseCode = "400", description = "Validation failed, invalid return date or same participant of loan for renter and owner")
     })
+    @AuditRequest("LOAN_CREATE")
     public ResponseEntity<LoanResponse> create(@Valid @RequestBody LoanRequest loanRequest) {
         LoanResponse response = loanService.createLoan(loanRequest.toCommand());
 
@@ -84,6 +86,7 @@ public class LoanController {
             @ApiResponse(responseCode = "404", description = "Book loan not found"),
             @ApiResponse(responseCode = "422", description = "Invalid loan state, loan was already returned")
     })
+    @AuditRequest("LOAN_RETURN")
     public ResponseEntity<LoanResponse> assignToReturned(@PathVariable("id") UUID id) {
         LoanResponse response = loanService.returnLoan(id);
         return ResponseEntity.ok(response);
@@ -95,6 +98,7 @@ public class LoanController {
             @ApiResponse(responseCode = "204", description = "Book loan successfully deleted"),
             @ApiResponse(responseCode = "404", description = "Book loan not found")
     })
+    @AuditRequest("LOAN_DELETE")
     public ResponseEntity<Void> delete(@PathVariable("id") UUID id) {
         loanService.removeLoan(id);
         return ResponseEntity.noContent().build();

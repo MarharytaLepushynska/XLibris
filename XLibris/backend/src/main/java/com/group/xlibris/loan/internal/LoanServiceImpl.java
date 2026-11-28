@@ -1,5 +1,7 @@
 package com.group.xlibris.loan.internal;
 
+import com.group.xlibris.audit.AuditAction;
+import com.group.xlibris.audit.AuditRequest;
 import com.group.xlibris.book.Book;
 import com.group.xlibris.book.BookService;
 import com.group.xlibris.common.NotFoundException;
@@ -63,6 +65,7 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    @AuditAction("LOAN_CREATE")
     public LoanResponse createLoan(CreateLoanCommand command) {
         Book bookProxy = bookService.getBookReferenceById(command.bookId());
         User ownerProxy = userService.getUserReferenceById(command.ownerId());
@@ -87,6 +90,7 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    @AuditAction("LOAN_RETURN")
     public LoanResponse returnLoan(UUID id) {
         Loan loan = loanRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Loan (id = " + id + ") was not found"));
@@ -110,6 +114,7 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    @AuditAction("LOAN_DELETE")
     public void removeLoan(UUID id) {
         if (!loanRepository.existsById(id)) {
             throw new NotFoundException("Loan (id = " + id + ") was not found");
