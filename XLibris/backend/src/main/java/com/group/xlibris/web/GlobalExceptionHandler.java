@@ -1,5 +1,8 @@
 package com.group.xlibris.web;
 
+import com.group.xlibris.audit.AuditAspect;
+import com.group.xlibris.audit.AuditLogService;
+import com.group.xlibris.audit.AuditRequest;
 import com.group.xlibris.bookRequest.DuplicateBookRequestException;
 import com.group.xlibris.bookRequest.InvalidBookRequestStateException;
 import com.group.xlibris.bookRequest.InvalidBookStateException;
@@ -20,15 +23,27 @@ import com.group.xlibris.report.SelfReportException;
 import com.group.xlibris.user.ContactAccessDeniedException;
 import com.group.xlibris.user.UserHasActiveLoansException;
 import com.group.xlibris.validator.ValidatorService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.HandlerMapping;
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.Instant;
 
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -36,9 +51,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     private final ValidatorService validatorService;
+    private final AuditLogService auditLogService;
+    private final ObjectMapper objectMapper;
+    private static final Logger log  = LoggerFactory.getLogger(AuditAspect.class);
 
-    public GlobalExceptionHandler(ValidatorService validatorService) {
+    public GlobalExceptionHandler(ValidatorService validatorService, AuditLogService auditLogService, ObjectMapper objectMapper) {
         this.validatorService = validatorService;
+        this.auditLogService = auditLogService;
+        this.objectMapper = objectMapper;
     }
 
     @ExceptionHandler(NotFoundException.class)
@@ -77,9 +97,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidation(
-            MethodArgumentNotValidException exception
+            MethodArgumentNotValidException exception,
+            HttpServletRequest request
     ) {
 
+        auditInvalidRequest(request, exception);
         ProblemDetail problem =
                 validatorService.createValidationProblem(exception);
 
@@ -90,9 +112,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ProblemDetail> handleUnreadableMessage(
-            HttpMessageNotReadableException exception
+            HttpMessageNotReadableException exception,
+            HttpServletRequest request
     ) {
 
+        auditInvalidRequest(request, exception);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 exception.getMessage()
@@ -374,6 +398,62 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(problem);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ProblemDetail> handleTypeMismatch(
+            MethodArgumentTypeMismatchException exception,
+            HttpServletRequest request
+    ) {
+        auditInvalidRequest(request, exception);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Invalid value for parameter '" + exception.getName() + "'"
+        );
+        return ResponseEntity.badRequest().body(problem);
+    }
+
+    private void auditInvalidRequest(HttpServletRequest request, Exception exception) {
+        Object handler = request.getAttribute(HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE);
+        if (!(handler instanceof HandlerMethod method)) {
+            return;
+        }
+
+        AuditRequest auditRequest = method.getMethodAnnotation(AuditRequest.class);
+        if (auditRequest == null) {
+            return;
+        }
+
+        Instant timeStamp = Instant.now();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String actorName = authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken)
+                ? authentication.getName() : null;
+
+        Object variables = request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        String arguments = null;
+        if (variables != null) {
+            try {
+                arguments = objectMapper.writeValueAsString(variables);
+            } catch (RuntimeException ex) {
+                log.warn("Exception while serializing request args for {}", auditRequest.value(), ex);
+            }
+        }
+
+        try {
+            auditLogService.register(
+                    auditRequest.value(),
+                    actorName,
+                    method.getBeanType().getSimpleName() + "." + method.getMethod().getName(),
+                    arguments,
+                    null,
+                    exception.getClass().getName(),
+                    timeStamp
+            );
+        } catch (RuntimeException ex){
+            log.error("Exception while saving request audit for {}", auditRequest.value(), ex);
+        }
     }
 
 }

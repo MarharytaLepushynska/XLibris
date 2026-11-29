@@ -1,5 +1,6 @@
 package com.group.xlibris.bookRequest;
 
+import com.group.xlibris.audit.AuditRequest;
 import com.group.xlibris.bookRequest.dto.BookRequestCreate;
 import com.group.xlibris.bookRequest.dto.BookRequestResponse;
 import com.group.xlibris.bookRequest.dto.BookRequestUpdateStatus;
@@ -63,6 +64,7 @@ public class BookRequestController {
             @ApiResponse(responseCode = "422", description = "Invalid book state (for example, book is blocked)"),
             @ApiResponse(responseCode = "409", description = "Request for this book was already created")
     })
+    @AuditRequest("BOOK_REQUEST_CREATE")
     public ResponseEntity<BookRequestResponse> create(@Valid @RequestBody BookRequestCreate request,
                                                     @PathVariable UUID bookId) {
         BookRequestResponse response = service.create(request.toCommand(bookId));
@@ -83,6 +85,7 @@ public class BookRequestController {
             @ApiResponse(responseCode = "422", description = "Invalid state transition or book state"),
             @ApiResponse(responseCode = "404", description = "Book request not found")
     })
+    @AuditRequest("BOOK_REQUEST_UPDATE_STATUS")
     public ResponseEntity<BookRequestResponse> updateStatus (@PathVariable UUID id, @Valid @RequestBody BookRequestUpdateStatus request) {
         return ResponseEntity.ok(service.updateStatus(request.toCommand(id)));
     }
@@ -93,6 +96,7 @@ public class BookRequestController {
             @ApiResponse(responseCode = "204", description = "Book request successfully deleted"),
             @ApiResponse(responseCode = "404", description = "Book request not found")
     })
+    @AuditRequest("BOOK_REQUEST_DELETE")
     public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();

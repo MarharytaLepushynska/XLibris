@@ -1,5 +1,6 @@
 package com.group.xlibris.bookRequest.internal;
 
+import com.group.xlibris.audit.AuditAction;
 import com.group.xlibris.book.Book;
 import com.group.xlibris.book.dto.BookResponse;
 import com.group.xlibris.book.BookStatus;
@@ -49,6 +50,7 @@ public class BookRequestServiceImpl implements BookRequestService {
     }
 
     @Override
+    @AuditAction("BOOK_REQUEST_CREATE")
     public BookRequestResponse create(CreateBookRequestCommand command) {
         BookResponse book = bookService.getBookById(command.bookId());
         if (book.ownerId().equals(command.requesterId())) {
@@ -105,6 +107,7 @@ public class BookRequestServiceImpl implements BookRequestService {
 
     @Override
     @Transactional
+    @AuditAction("BOOK_REQUEST_UPDATE_STATUS")
     public BookRequestResponse updateStatus(UpdateBookRequestCommand command) {
         BookRequestEntity existing = findOrThrow(command.requestId());
         BookRequestStatus previousStatus = existing.getStatus();
@@ -130,6 +133,7 @@ public class BookRequestServiceImpl implements BookRequestService {
     }
 
     @Override
+    @AuditAction("BOOK_REQUEST_DELETE")
     public void delete(UUID id) {
         if(!repository.existsById(id)) {
             throw new NotFoundException("Book request (id= " + id + ") was not found");
