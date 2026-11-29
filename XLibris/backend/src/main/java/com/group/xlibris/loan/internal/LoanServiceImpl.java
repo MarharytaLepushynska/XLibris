@@ -17,7 +17,9 @@ import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -122,5 +124,31 @@ public class LoanServiceImpl implements LoanService {
         loanRepository.deleteById(id);
 
         log.info("Loan with id={} was deleted", id);
+    }
+
+    @Override
+    public int countOverdueLoans() {
+        return (int) loanRepository.findAll().stream()
+                .filter(loan -> loan.getStatus() == LoanStatus.OVERDUE)
+                .count();
+    }
+
+    @Override
+    public Map<LoanStatus, Long> getLoanStatistics() {
+        Map<LoanStatus, Long> statistics =
+                new EnumMap<>(LoanStatus.class);
+
+        for (LoanStatus status : LoanStatus.values()) {
+            statistics.put(status, 0L);
+        }
+
+        List<Loan> loans = loanRepository.findAll();
+
+        for (Loan loan : loans) {
+            LoanStatus status = loan.getStatus();
+            statistics.put(status, statistics.get(status) + 1);
+        }
+
+        return statistics;
     }
 }

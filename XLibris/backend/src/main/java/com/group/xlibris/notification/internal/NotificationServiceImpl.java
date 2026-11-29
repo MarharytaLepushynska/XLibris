@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -104,5 +105,15 @@ public class NotificationServiceImpl implements NotificationService {
                 .stream()
                 .map(NotificationResponse::from)
                 .toList();
+    }
+
+    @Override
+    public long countNotificationsCreatedInLast24Hours() {
+        Instant yesterday = Instant.now().minus(1, ChronoUnit.DAYS);
+
+        return notificationRepository.findAll().stream()
+                .filter(notification ->
+                        notification.getCreatedAt().isAfter(yesterday))
+                .count();
     }
 }

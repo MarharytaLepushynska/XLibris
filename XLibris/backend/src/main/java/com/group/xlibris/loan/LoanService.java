@@ -7,6 +7,7 @@ import org.springframework.modulith.NamedInterface;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 
 @NamedInterface(value = "api")
 public interface LoanService {
@@ -16,4 +17,6 @@ public interface LoanService {
     LoanResponse createLoan(CreateLoanCommand command);
     LoanResponse returnLoan(UUID id);
     void removeLoan(UUID id);
+    int countOverdueLoans();
+    Map<LoanStatus, Long> getLoanStatistics();
 }

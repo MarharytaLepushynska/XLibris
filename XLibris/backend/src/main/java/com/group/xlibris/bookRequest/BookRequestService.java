@@ -7,6 +7,7 @@ import com.group.xlibris.common.BookRequestStatus;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
 
 public interface BookRequestService {
     BookRequestResponse create(CreateBookRequestCommand command);
@@ -15,4 +16,6 @@ public interface BookRequestService {
     BookRequestResponse updateStatus(UpdateBookRequestCommand command);
     void delete(UUID id);
     void cancelOpenRequests(UUID bookId);
+    int countPendingRequests();
+    Map<BookRequestStatus, Long> getRequestStatistics();
 }

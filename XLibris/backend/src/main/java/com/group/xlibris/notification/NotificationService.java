@@ -19,4 +19,6 @@ public interface NotificationService {
     NotificationResponse getById(UUID id);
 
     List<NotificationResponse> getAll(UUID userId);
+
+    long countNotificationsCreatedInLast24Hours();
 }

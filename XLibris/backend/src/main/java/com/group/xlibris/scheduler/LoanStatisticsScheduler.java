@@ -1,15 +1,14 @@
 
 package com.group.xlibris.scheduler;
 
-import com.group.xlibris.loan.internal.Loan;
-import com.group.xlibris.loan.internal.LoanRepository;
+import com.group.xlibris.loan.LoanService;
 import com.group.xlibris.loan.LoanStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import java.util.Map;
 
 @Component
 public class LoanStatisticsScheduler {
@@ -17,25 +16,27 @@ public class LoanStatisticsScheduler {
     private static final Logger logger =
             LoggerFactory.getLogger(LoanStatisticsScheduler.class);
 
-    private final LoanRepository loanRepository;
+    private final LoanService loanService;
 
-    public LoanStatisticsScheduler(LoanRepository loanRepository) {
-        this.loanRepository = loanRepository;
+    public LoanStatisticsScheduler(LoanService loanService) {
+        this.loanService = loanService;
     }
 
     @Scheduled(fixedDelay = 180000)
     public void collectLoanStatistics() {
-        List<Loan> loans = loanRepository.findAll();
+        Map<LoanStatus, Long> statistics =
+                loanService.getLoanStatistics();
 
-        int activeCount = 0;
+        long activeCount = statistics.get(LoanStatus.ACTIVE);
+        long totalCount = 0;
 
-        for (Loan loan : loans) {
-            if (loan.getStatus() == LoanStatus.ACTIVE) {
-                activeCount++;
-            }
+        for (Long count : statistics.values()) {
+            totalCount += count;
         }
 
-        logger.info("Active loans statistics: {} active loans out of {} total loans",
-                activeCount, loans.size());
+        logger.info(
+                "Active loans statistics: {} active loans out of {} total loans",
+                activeCount, totalCount
+        );
     }
 }

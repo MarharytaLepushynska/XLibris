@@ -27,7 +27,9 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.data.domain.Pageable;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -191,5 +193,29 @@ public class BookRequestServiceImpl implements BookRequestService {
                 saved.getDesiredDurationDays(), previous, saved.getStatus()));
         log.info("Event for changing book request status was published");
         return BookRequestResponse.from(saved);
+    }
+
+    @Override
+    public int countPendingRequests() {
+        return (int) repository.findAll().stream()
+                .filter(request -> request.getStatus() == BookRequestStatus.PENDING)
+                .count();
+    }
+
+    @Override
+    public Map<BookRequestStatus, Long> getRequestStatistics() {
+        Map<BookRequestStatus, Long> statistics =
+                new EnumMap<>(BookRequestStatus.class);
+
+        for (BookRequestStatus status : BookRequestStatus.values()) {
+            statistics.put(status, 0L);
+        }
+
+        for (BookRequestEntity request : repository.findAll()) {
+            BookRequestStatus status = request.getStatus();
+            statistics.put(status, statistics.get(status) + 1);
+        }
+
+        return statistics;
     }
 }
