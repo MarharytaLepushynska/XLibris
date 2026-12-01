@@ -19,6 +19,16 @@ repositories {
 }
 
 ext {
+    springAiVersion = '2.0.0'
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
+}
+
+ext {
     shedlockVersion = '5.16.0'
 }
 
@@ -69,6 +79,8 @@ dependencies {
 
     implementation "net.javacrumbs.shedlock:shedlock-spring:${shedlockVersion}"
     implementation "net.javacrumbs.shedlock:shedlock-provider-jdbc-template:${shedlockVersion}"
+
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
 }
 
 tasks.named('test') {
