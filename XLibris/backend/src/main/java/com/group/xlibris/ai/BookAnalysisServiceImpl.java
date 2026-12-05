@@ -9,6 +9,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeType;
 import tools.jackson.databind.ObjectMapper;
@@ -51,22 +53,32 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
             String fileName
     ) {
         long startTime = System.nanoTime();
+        BookConditionAnalysis result;
 
-        BookConditionAnalysis result = bookAnalysisChatClient.prompt()
-                .user(userSpec -> userSpec
-                        .text("""
-                                Проаналізуй фотографію книги.
-                                Визнач її загальний фізичний стан.
-                                Знайди видимі пошкодження обкладинки та сторінок.
-                                Не вигадуй пошкоджень, яких не видно.
-                                Якщо пошкоджень немає, поверни порожній список.
-                                """)
-                        .media(mimeType, imageResource))
-                .call()
-                .entity(BookConditionAnalysis.class);
+        try {
+            result = bookAnalysisChatClient.prompt()
+                    .user(userSpec -> userSpec
+                            .text("""
+                                    Проаналізуй фотографію книги.
+                                    Визнач її загальний фізичний стан.
+                                    Знайди видимі пошкодження обкладинки та сторінок.
+                                    Не вигадуй пошкоджень, яких не видно.
+                                    Якщо пошкоджень немає, поверни порожній список.
+                                    """)
+                            .media(mimeType, imageResource))
+                    .call()
+                    .entity(BookConditionAnalysis.class);
+
+            if (result == null || isBlank(result.overallCondition()) || isBlank(result.summary()) || result.damages() == null) {
+                throw new IllegalStateException("Incomplete book condition analysis");
+            }
+
+        } catch (RuntimeException ex) {
+            log.warn("Condition analysis failed for '{}'", fileName, ex);
+            result = new BookConditionAnalysis("UNKNOWN", "Не вдалося визначити стан за фото", List.of());
+        }
 
         saveAnalysis(UUID.randomUUID(), fileName, mimeType, result, elapsedMs(startTime));
-
         return result;
     }
 
@@ -78,8 +90,13 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
     ) {
         long startTime = System.nanoTime();
         UUID analysisId = UUID.randomUUID();
-
-        BookCoverExtraction cover = extractFromCover(imageResource, mimeType);
+        BookCoverExtraction cover;
+        try {
+            cover = extractFromCover(imageResource, mimeType);
+        } catch (RuntimeException ex) {
+            log.warn("Cover recognition failed for '{}'", fileName, ex);
+            cover = null;
+        }
 
         BookSuggestion suggestion;
 
@@ -107,6 +124,19 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
         saveAnalysis(analysisId, fileName, mimeType, suggestion, elapsedMs(startTime));
 
         return suggestion;
+    }
+
+    @Override
+    public Page<AnalysisHistory> getHistory(Pageable pageable) {
+        return aiAnalysisRepository.findAll(pageable).map(analysis ->
+                    new AnalysisHistory(
+                            analysis.getId(),
+                            analysis.getFileName(),
+                            analysis.getContentType(),
+                            objectMapper.readTree(analysis.getStructuredResult()),
+                            analysis.getProcessingTimeMs()
+                    )
+                );
     }
 
     private BookCoverExtraction extractFromCover(Resource imageResource, MimeType mimeType) {
