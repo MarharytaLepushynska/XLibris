@@ -22,4 +22,16 @@ public class AiConfiguration {
                         """)
                 .build();
     }
+
+    @Bean
+    public ChatClient bookRecognitionChatClient(ChatClient.Builder builder) {
+        return builder
+                .defaultSystem("""
+                    Ви є AI-асистентом бібліотечної системи XLibris.
+                    Ваше завдання — розпізнавати назву й автора книги з фото обкладинки.
+                    Використовуйте лише те, що реально видно на зображенні.
+                    Якщо чогось не видно — повертайте null. Нічого не вигадуйте.
+                    """)
+                .build();
+    }
 }
