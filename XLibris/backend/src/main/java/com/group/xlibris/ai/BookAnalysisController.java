@@ -23,17 +23,9 @@ import java.util.Locale;
 @RequestMapping("/api/ai")
 public class BookAnalysisController {
     private final BookAnalysisService analysisService;
-    private final AIAnalysisRepository analysisRepository;
-    private final ObjectMapper objectMapper;
 
-    public BookAnalysisController(
-            BookAnalysisService analysisService,
-            AIAnalysisRepository analysisRepository,
-            ObjectMapper objectMapper
-    ) {
+    public BookAnalysisController(BookAnalysisService analysisService) {
         this.analysisService = analysisService;
-        this.analysisRepository = analysisRepository;
-        this.objectMapper = objectMapper;
     }
 
     @PostMapping(path = "/book-condition", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
