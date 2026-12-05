@@ -1,9 +1,11 @@
 package com.group.xlibris.ai;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 import java.util.UUID;
 
+@JsonInclude(JsonInclude.Include.ALWAYS)
 @Schema(description = "AI-пропозиція даних для нової книги за фотографією обкладинки")
 public record BookSuggestion(
 

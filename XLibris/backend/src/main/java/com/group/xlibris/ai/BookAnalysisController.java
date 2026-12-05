@@ -34,6 +34,12 @@ public class BookAnalysisController {
         return analysisService.analyzeBook(file.getResource(), mimeType, file.getOriginalFilename());
     }
 
+    @PostMapping(path = "/book-recognition", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public BookSuggestion recognizeBook(@RequestParam("file") MultipartFile file) {
+        MimeType mimeType = validateImage(file);
+        return analysisService.recognizeBook(file.getResource(), mimeType, file.getOriginalFilename());
+    }
+
     @GetMapping("/analyses")
     public PagedModel<AnalysisHistory> getHistory(@PageableDefault(size = 20, sort = "id") Pageable pageable) {
         return new PagedModel<>(analysisService.getHistory(pageable));
