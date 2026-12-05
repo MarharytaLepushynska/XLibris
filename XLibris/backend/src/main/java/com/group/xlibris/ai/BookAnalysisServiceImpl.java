@@ -7,6 +7,7 @@ import com.group.xlibris.genre.GenreRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -57,13 +58,32 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
 
         try {
             result = bookAnalysisChatClient.prompt()
+                    .options(OllamaChatOptions.builder().format("json"))
                     .user(userSpec -> userSpec
                             .text("""
-                                    Проаналізуй фотографію книги.
-                                    Визнач її загальний фізичний стан.
-                                    Знайди видимі пошкодження обкладинки та сторінок.
-                                    Не вигадуй пошкоджень, яких не видно.
-                                    Якщо пошкоджень немає, поверни порожній список.
+                                    Оціни фізичний стан книги за цим фото. Використовуй лише видимі деталі.
+                            
+                                    Заповни поля:
+                                    - overallCondition: «добрий», «задовільний», «поганий» або «невідомий».
+                                      Вибери «невідомий», якщо з фото неможливо оцінити стан.
+                                    - summary: одне коротке речення про те, що видно на книзі.
+                                      Описуй книгу. Не повторюй інструкції та не згадуй мову відповіді.
+                                    - damages: від нуля до трьох різних видимих пошкоджень.
+                                      Якщо видно одне пошкодження, додай один запис.
+                                      Якщо конкретних пошкоджень не видно, поверни []
+                                      Додавай кожне видиме пошкодження лише один раз. Якщо кілька записів
+                                      описують той самий дефект у тому самому місці, залиш один запис,
+                                      навіть якщо описи відрізняються формулюванням. Додавай окремі записи
+                                      лише тоді, коли на фото видно окремі дефекти. Якщо видно лише одне
+                                      пошкодження, поверни масив з одним елементом.
+                            
+                                    Для кожного пошкодження:
+                                    - type: вид дефекту, наприклад «подряпина», «розрив» або «залом».
+                                    - severity: «незначне», «помірне» або «серйозне».
+                                    - description: коротко назви місце дефекту і конкретну видиму ознаку.
+                                      Не повторюй той самий дефект іншими словами.
+                            
+                                    Пиши українською. Поверни лише JSON-об’єкт.
                                     """)
                             .media(mimeType, imageResource))
                     .call()
