@@ -17,6 +17,7 @@ import org.springframework.util.MimeType;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -62,7 +63,7 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
                     .user(userSpec -> userSpec
                             .text("""
                                     Оціни фізичний стан книги за цим фото. Використовуй лише видимі деталі.
-                            
+
                                     Заповни поля:
                                     - overallCondition: «добрий», «задовільний», «поганий» або «невідомий».
                                       Вибери «невідомий», якщо з фото неможливо оцінити стан.
@@ -76,13 +77,13 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
                                       навіть якщо описи відрізняються формулюванням. Додавай окремі записи
                                       лише тоді, коли на фото видно окремі дефекти. Якщо видно лише одне
                                       пошкодження, поверни масив з одним елементом.
-                            
+
                                     Для кожного пошкодження:
                                     - type: вид дефекту, наприклад «подряпина», «розрив» або «залом».
                                     - severity: «незначне», «помірне» або «серйозне».
                                     - description: коротко назви місце дефекту і конкретну видиму ознаку.
                                       Не повторюй той самий дефект іншими словами.
-                            
+
                                     Пиши українською. Поверни лише JSON-об’єкт.
                                     """)
                             .media(mimeType, imageResource))
@@ -111,6 +112,7 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
         long startTime = System.nanoTime();
         UUID analysisId = UUID.randomUUID();
         BookCoverExtraction cover;
+
         try {
             cover = extractFromCover(imageResource, mimeType);
         } catch (RuntimeException ex) {
@@ -124,14 +126,18 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
             log.info("Could not read the title from the cover of '{}'", fileName);
             suggestion = new BookSuggestion(null, null, null, null, null, null, analysisId);
         } else {
-            String authorName = isBlank(cover.author()) ? null : cover.author().trim();
+            String title = normalizeAllCapsTitle(cover.title());
+            String authorName = isBlank(cover.author())
+                    ? null
+                    : normalizeAllCapsAuthor(cover.author());
+
             Author author = authorName == null ? null
                     : authorRepository.findFirstByNameIgnoreCase(authorName).orElse(null);
 
-            Genre genre = chooseGenre(cover.title(), authorName);
+            Genre genre = chooseGenre(title, authorName);
 
             suggestion = new BookSuggestion(
-                    cover.title().trim(),
+                    title,
                     authorName,
                     author == null ? null : author.getId(),
                     genre == null ? null : genre.getName(),
@@ -149,25 +155,39 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
     @Override
     public Page<AnalysisHistory> getHistory(Pageable pageable) {
         return aiAnalysisRepository.findAll(pageable).map(analysis ->
-                    new AnalysisHistory(
-                            analysis.getId(),
-                            analysis.getFileName(),
-                            analysis.getContentType(),
-                            objectMapper.readTree(analysis.getStructuredResult()),
-                            analysis.getProcessingTimeMs()
-                    )
-                );
+                new AnalysisHistory(
+                        analysis.getId(),
+                        analysis.getFileName(),
+                        analysis.getContentType(),
+                        objectMapper.readTree(analysis.getStructuredResult()),
+                        analysis.getProcessingTimeMs()
+                )
+        );
     }
 
     private BookCoverExtraction extractFromCover(Resource imageResource, MimeType mimeType) {
         return bookRecognitionChatClient.prompt()
                 .user(userSpec -> userSpec
                         .text("""
-                                Проаналізуй фотографію книги.
-                                Прочитай з обкладинки назву книги, ім'я автора та мову тексту.
-                                Повертай лише те, що справді написано на обкладинці.
-                                Якщо назву чи автора не видно або не можеш розпізнати — постав null.
-                                Мову поверни двобуквеним кодом (uk, en).
+                                Проаналізуй зображення обкладинки книги та розпізнай текст.
+
+                                Твоє головне завдання — визначити точну назву книги та ім'я автора.
+
+                                Правила розпізнавання:
+                                - Уважно прочитай усі видимі написи на обкладинці.
+                                - Відрізняй назву книги від імені автора, видавництва та рекламних написів.
+                                - Розпізнавай український, англійський та інші мови.
+                                - Зберігай оригінальне написання назви й імені автора.
+                                - Не перекладай назву.
+                                - Не вигадуй текст, якого немає на обкладинці.
+                                - Якщо можеш прочитати лише назву або лише автора,
+                                  поверни розпізнане поле, а для іншого — null.
+                                - Якщо текст неможливо впевнено прочитати, поверни null.
+
+                                Мову визнач за основним текстом обкладинки та поверни
+                                двобуквеним кодом (uk, en або інший відповідний код).
+
+                                Поверни лише JSON.
                                 """)
                         .media(mimeType, imageResource))
                 .call()
@@ -233,6 +253,84 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
         } catch (Exception ex) {
             throw new IllegalStateException("Failed to save AI analysis", ex);
         }
+    }
+
+    private static String normalizeAllCapsTitle(String value) {
+        if (isBlank(value)) {
+            return null;
+        }
+
+        String trimmed = value.trim();
+
+        StringBuilder result = new StringBuilder();
+        boolean firstLetter = true;
+
+        for (int i = 0; i < trimmed.length(); ) {
+            int codePoint = trimmed.codePointAt(i);
+            int charCount = Character.charCount(codePoint);
+
+            if (Character.isLetter(codePoint)) {
+                if (firstLetter) {
+                    result.appendCodePoint(Character.toUpperCase(codePoint));
+                    firstLetter = false;
+                } else {
+                    result.appendCodePoint(Character.toLowerCase(codePoint));
+                }
+            } else {
+                result.appendCodePoint(codePoint);
+            }
+
+            i += charCount;
+        }
+
+        return result.toString();
+    }
+
+    private static String normalizeAllCapsAuthor(String value) {
+        if (isBlank(value)) {
+            return null;
+        }
+
+        String trimmed = value.trim();
+        if (!isAllCaps(trimmed)) {
+            return trimmed;
+        }
+
+        String lowerCase = trimmed.toLowerCase(Locale.ROOT);
+        return java.util.regex.Pattern
+                .compile("(^|[\\s-])([\\p{L}])")
+                .matcher(lowerCase)
+                .replaceAll(match -> match.group(1) + match.group(2).toUpperCase(Locale.ROOT));
+    }
+
+    private static boolean isAllCaps(String value) {
+        boolean hasLetter = false;
+
+        for (int codePoint : value.codePoints().toArray()) {
+            if (Character.isLetter(codePoint)) {
+                hasLetter = true;
+                if (!Character.isUpperCase(codePoint)) {
+                    return false;
+                }
+            }
+        }
+
+        return hasLetter;
+    }
+
+    private static String capitalizeFirstLetter(String value) {
+        for (int i = 0; i < value.length(); ) {
+            int codePoint = value.codePointAt(i);
+            if (Character.isLetter(codePoint)) {
+                int end = i + Character.charCount(codePoint);
+                return value.substring(0, i)
+                        + new String(Character.toChars(Character.toUpperCase(codePoint)))
+                        + value.substring(end);
+            }
+            i += Character.charCount(codePoint);
+        }
+
+        return value;
     }
 
     private static boolean isBlank(String s) {
