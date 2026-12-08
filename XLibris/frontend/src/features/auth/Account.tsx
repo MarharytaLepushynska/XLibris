@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { login, type Session } from './api'
+import './Account.css'
 
 export function Account() {
   const [session, setSession] = useState<Session | null>(null)
@@ -36,18 +37,56 @@ export function Account() {
   }
 
   return (
-    <section aria-labelledby="auth-title">
-      <h2 id="auth-title">Обліковий запис</h2>
+  <main className="login-page">
+    <section className="login-container" aria-labelledby="auth-title">
+      <div className="login-bookmark" aria-hidden="true" />
+
+      <header className="login-header">
+        <span className="login-logo">XLibris</span>
+        <h1 id="auth-title" className="login-title">
+          {session ? 'Обліковий запис' : 'З поверненням'}
+        </h1>
+      </header>
+
+      {notice && <p className="alert alert-error" role="alert">{notice}</p>}
+
       {session ? (
-        <button type="button" onClick={() => setSession(null)}>Вийти</button>
+        <button className="button" type="button" onClick={() => setSession(null)}>
+          Вийти
+        </button>
       ) : (
-        <form onSubmit={signIn}>
-          <label>Електронна пошта <input name="email" type="email" autoComplete="username" required /></label>
-          <label>Пароль <input name="password" type="password" autoComplete="current-password" required /></label>
-          <button disabled={pending}>{pending ? 'Вхід…' : 'Увійти'}</button>
+        <form className="login-form" onSubmit={signIn}>
+          <div className="form-group">
+            <label htmlFor="login-email">Електронна пошта</label>
+            <input
+              className="form-input"
+              id="login-email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              placeholder="user@xlibris.com"
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="login-password">Пароль</label>
+            <input
+              className="form-input"
+              id="login-password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+            />
+          </div>
+
+          <button className="button" type="submit" disabled={pending}>
+            {pending ? 'Вхід…' : 'Увійти'}
+          </button>
         </form>
       )}
-      {notice && <p role="alert">{notice}</p>}
     </section>
-  )
+  </main>
+)
 }

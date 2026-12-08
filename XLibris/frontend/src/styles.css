@@ -1,17 +1,100 @@
 :root {
-  font-family: system-ui, sans-serif;
-  color: #252c24;
-  background: #f8faf4;
+  --page-bg: #faf5eb;
+  --card-bg: #fffdf8;
+  --sidebar-bg: #76543c;
+  --text: #342b25;
+  --muted: #735f50;
+  --border: #826046;
+  --divider: #dfccb0;
+  --accent: #703b43;
+  --accent-hover: #af4a58;
+  --badge-bg: #eee3cf;
+  --available: #737b32;
+  --error-bg: #fdf0f1;
+
+  --font-body: Arial, sans-serif;
+  --font-heading: Georgia, serif;
+  --control-radius: 12px;
 }
 
-body { margin: 0; }
-main { max-width: 52rem; margin: auto; padding: 2rem 1rem; }
-section { margin-block: 2rem; }
-form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
-label { display: grid; gap: .4rem; }
-input, button { font: inherit; padding: .6rem .75rem; border: 1px solid #76836c; border-radius: .35rem; }
-button { color: white; background: #31573a; cursor: pointer; }
-button:disabled { opacity: .65; cursor: wait; }
-ul { display: grid; gap: .75rem; padding: 0; list-style: none; }
-li { padding: .75rem 1rem; border: 1px solid #d8e0d3; border-radius: .5rem; background: white; }
-li h3 { margin-top: 0; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.form-group {
+  display: grid;
+  gap: 8px;
+}
+
+.form-group label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.form-input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 2px solid var(--divider);
+  border-radius: var(--control-radius);
+  background: var(--page-bg);
+  color: var(--text);
+}
+
+.form-input:focus {
+  border-color: var(--available);
+  outline: 2px solid var(--available);
+  outline-offset: 2px;
+  background: var(--card-bg);
+}
+
+.button {
+  padding: 16px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--accent);
+  color: var(--page-bg);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.alert {
+  padding: 14px;
+  border-radius: var(--control-radius);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.alert-error {
+  border: 1px solid var(--accent);
+  background: var(--error-bg);
+  color: var(--accent);
+}

@@ -4,10 +4,7 @@ import './styles.css'
 
 function App() {
   return (
-    <main>
-      <h1>XLibris</h1>
       <Account />
-    </main>
   )
 }
 

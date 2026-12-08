@@ -1,0 +1,66 @@
+.login-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  background: radial-gradient(circle at 0 0, var(--card-bg), var(--page-bg) 55%);
+}
+
+.login-container {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 56px clamp(20px, 8vw, 40px) 44px clamp(30px, 10vw, 54px);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: linear-gradient(
+    90deg,
+    var(--available) 0 14px,
+    rgb(0 0 0 / 12%) 14px 16px,
+    var(--card-bg) 16px
+  );
+  box-shadow: 0 12px 32px rgb(118 84 60 / 12%);
+}
+
+.login-bookmark {
+  position: absolute;
+  top: -2px;
+  right: clamp(20px, 8vw, 44px);
+  width: 34px;
+  height: 68px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+.login-header {
+  margin-bottom: 32px;
+}
+
+.login-logo {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--accent);
+  font: 700 34px var(--font-heading);
+}
+
+.login-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.login-form {
+  display: grid;
+  gap: 20px;
+}
+
+.login-container .alert {
+  margin: 0 0 24px;
+}
+
+.login-container .button {
+  width: 100%;
+  margin-top: 8px;
+  box-shadow: 0 4px 12px rgb(112 59 67 / 25%);
+}
