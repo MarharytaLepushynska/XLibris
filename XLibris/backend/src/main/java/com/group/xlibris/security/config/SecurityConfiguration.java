@@ -59,6 +59,8 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/ai/book-recognition")
+                        .hasRole("USER")
 
                         .requestMatchers(HttpMethod.POST, "/api/v1/books")
                         .hasRole("USER")

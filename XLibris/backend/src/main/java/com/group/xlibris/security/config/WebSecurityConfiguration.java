@@ -27,6 +27,8 @@ public class WebSecurityConfiguration {
                         .requestMatchers("/admin").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,  "/books/new").hasRole("USER")
                         .requestMatchers(HttpMethod.POST, "/books").hasRole("USER")
+                        .requestMatchers(HttpMethod.POST, "/books/recognize")
+                        .hasRole("USER")
                         .requestMatchers("/books/*/edit").hasRole("USER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
