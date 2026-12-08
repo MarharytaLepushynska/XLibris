@@ -13,11 +13,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.messages.AssistantMessage;
-import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.google.genai.GoogleGenAiChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -77,8 +78,8 @@ class BookRecognitionIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockitoBean
-    private ChatModel chatModel;
+    @MockitoBean(name = "googleGenAiChatModel")
+    private GoogleGenAiChatModel chatModel;
 
     private MockMvc mvc;
 
@@ -97,7 +98,7 @@ class BookRecognitionIntegrationTest {
         ));
 
         when(chatModel.getOptions())
-                .thenReturn(ChatOptions.builder().build());
+                .thenReturn(GoogleGenAiChatOptions.builder().build());
 
         mvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(springSecurity())

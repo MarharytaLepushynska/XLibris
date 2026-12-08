@@ -10,11 +10,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.messages.AssistantMessage;
-import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
-import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -68,8 +68,8 @@ public class BookAnalysisIntegrationTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockitoBean
-    private ChatModel chatModel;
+    @MockitoBean(name = "ollamaChatModel")
+    private OllamaChatModel chatModel;
 
     @BeforeEach
     void setUpMockMvc() {
@@ -82,7 +82,7 @@ public class BookAnalysisIntegrationTest {
                 "TestPassword123"
         ));
 
-        when(chatModel.getOptions()).thenReturn(ChatOptions.builder().build());
+        when(chatModel.getOptions()).thenReturn(OllamaChatOptions.builder().build());
 
         mvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(springSecurity())
