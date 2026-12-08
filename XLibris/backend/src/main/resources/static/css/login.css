@@ -6,6 +6,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    min-height: 100vh;
     padding: 24px;
 }
 
@@ -21,7 +22,9 @@
     border: 2px solid var(--border);
     border-radius: 20px;
     background: linear-gradient(90deg,
-    var(--available) 0 14px, rgb(0 0 0 / 12%) 14px 16px, var(--card-bg) 16px);
+    var(--available) 0 14px,
+    rgb(0 0 0 / 12%) 14px 16px,
+    var(--card-bg) 16px);
     box-shadow: 0 12px 32px rgb(118 84 60 / 12%);
 }
 
@@ -94,6 +97,7 @@
 }
 
 .form-group input {
+    width: 100%;
     padding: 14px 16px;
     border: 2px solid var(--divider);
     border-radius: 12px;
@@ -126,11 +130,44 @@
     font-size: 16px;
     font-weight: 700;
     box-shadow: 0 4px 12px rgb(112 59 67 / 25%);
-    transition: 0.2s;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .button:hover {
-    background: #af4a58;
+    background: #5b2e35;
     transform: translateY(-2px);
     box-shadow: 0 6px 16px rgb(112 59 67 / 30%);
+}
+
+.button:active {
+    filter: brightness(0.88);
+    transform: translateY(1px);
+    box-shadow: none;
+}
+
+.button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 500px) {
+    .login-container {
+        padding: 48px 24px 36px 38px;
+    }
+
+    .logo-text {
+        font-size: 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button,
+    .form-group input {
+        transition: none;
+    }
+
+    .button:hover {
+        transform: none;
+    }
 }
