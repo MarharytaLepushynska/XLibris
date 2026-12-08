@@ -1,7 +1,6 @@
 package com.group.xlibris.loan.internal;
 
 import com.group.xlibris.audit.AuditAction;
-import com.group.xlibris.audit.AuditRequest;
 import com.group.xlibris.book.Book;
 import com.group.xlibris.book.BookService;
 import com.group.xlibris.common.NotFoundException;

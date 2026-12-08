@@ -44,7 +44,7 @@ public class SecurityConfiguration {
             AuthenticationEntryPoint authEntryPoint,
             ProblemDetailAuthenticationEntryPoint authenticationEntryPoint,
             ProblemDetailAccessDeniedHandler accessDeniedHandler,
-            UserService userService) throws Exception {
+            UserService userService) {
 
         JwtLoginFilter jwtLoginFilter = new JwtLoginFilter(
                 authenticationManager,
@@ -133,7 +133,7 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) {
         return authenticationConfiguration.getAuthenticationManager();
     }
 }

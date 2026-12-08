@@ -15,6 +15,7 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 @Configuration
 public class WebSecurityConfiguration {
+    private static final String BOOKS_PATH = "/books";
 
     @Bean
     @Order(2)
@@ -24,7 +25,7 @@ public class WebSecurityConfiguration {
         var blockedAccountFilter = new BlockedAccountFilter(
                 userService,
                 new OrRequestMatcher(
-                        paths.matcher(HttpMethod.GET, "/books"),
+                        paths.matcher(HttpMethod.GET, BOOKS_PATH),
                         paths.matcher(HttpMethod.GET, "/css/**"),
                         paths.matcher(HttpMethod.GET, "/js/**"),
                         paths.matcher(HttpMethod.GET, "/images/**")
@@ -44,7 +45,7 @@ public class WebSecurityConfiguration {
                         .requestMatchers("/moderator").hasRole("MODERATOR")
                         .requestMatchers("/admin").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,  "/books/new").hasRole("USER")
-                        .requestMatchers(HttpMethod.POST, "/books").hasRole("USER")
+                        .requestMatchers(HttpMethod.POST, BOOKS_PATH).hasRole("USER")
                         .requestMatchers(HttpMethod.POST, "/books/recognize")
                         .hasRole("USER")
                         .requestMatchers("/books/*/edit").hasRole("USER")
@@ -53,7 +54,7 @@ public class WebSecurityConfiguration {
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
                             if (userService.getAccountStatus(authentication.getName()).status() == AccountStatus.BLOCKED) {
-                                response.sendRedirect(request.getContextPath() + "/books");
+                                response.sendRedirect(request.getContextPath() + BOOKS_PATH);
                                 return;
                             }
                             var authorities = authentication.getAuthorities();

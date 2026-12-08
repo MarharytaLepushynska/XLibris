@@ -35,6 +35,8 @@ public class BookServiceImpl implements BookService {
     private final AuthorService authorService;
     private final GenreService genreService;
 
+    private static final String BOOK_NOT_FOUND = "Book (id = %s) was not found";
+
     public BookServiceImpl(BookRepository bookRepository,
                            List<BookStateTransitionStrategy> strategies,
                            ApplicationEventPublisher eventPublisher,
@@ -67,7 +69,7 @@ public class BookServiceImpl implements BookService {
 
         Book book = bookRepository.findById(id)
                 .orElseThrow(() ->
-                        new NotFoundException("Book (id = " + id + ") was not found"));
+                        new NotFoundException(BOOK_NOT_FOUND.formatted(id)));
 
         return toResponse(book);
     }
@@ -118,7 +120,7 @@ public class BookServiceImpl implements BookService {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() ->
                         new NotFoundException(
-                                "Book (id = " + id + ") was not found"
+                                BOOK_NOT_FOUND.formatted(id)
                         ));
 
         if (currentUserId == null ||
@@ -160,7 +162,7 @@ public class BookServiceImpl implements BookService {
     public void deleteBook(UUID id) {
         if (!bookRepository.existsById(id)) {
             throw new NotFoundException(
-                    "Book (id = " + id + ") was not found"
+                    BOOK_NOT_FOUND.formatted(id)
             );
         }
 
@@ -173,7 +175,7 @@ public class BookServiceImpl implements BookService {
         return bookRepository.findById(id)
                 .orElseThrow(() ->
                         new NotFoundException(
-                                "Book (id = " + id + ") was not found"
+                                BOOK_NOT_FOUND.formatted(id)
                         ));
     }
 
@@ -217,7 +219,7 @@ public class BookServiceImpl implements BookService {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() ->
                         new NotFoundException(
-                                "Book (id = " + id + ") was not found"
+                                BOOK_NOT_FOUND.formatted(id)
                         ));
 
         BookStateTransitionStrategy strategy = strategies.stream()
@@ -275,7 +277,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public Book getEntityById(UUID id) {
         return bookRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Book (id = " + id + ") was not found"));
+                .orElseThrow(() -> new NotFoundException(BOOK_NOT_FOUND.formatted(id)));
     }
 
     @Override

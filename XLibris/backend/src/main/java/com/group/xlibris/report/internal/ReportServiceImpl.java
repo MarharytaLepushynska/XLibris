@@ -34,6 +34,7 @@ public class ReportServiceImpl implements ReportService {
     private final ApplicationEventPublisher eventPublisher;
 
     private static final Logger log = LoggerFactory.getLogger(ReportServiceImpl.class);
+    private static final String REPORT_NOT_FOUND = "Report (%s) was not found";
 
     public ReportServiceImpl(ReportRepository reportRepository, LoanService loanService, UserService userService, ApplicationEventPublisher eventPublisher) {
         this.reportRepository = reportRepository;
@@ -48,7 +49,7 @@ public class ReportServiceImpl implements ReportService {
         log.debug("Finding report by id={}", id);
 
         Report report = reportRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Report (" + id + ") was not found"));
+                .orElseThrow(() -> new NotFoundException(REPORT_NOT_FOUND.formatted(id)));
         return ReportResponse.from(report);
     }
 
@@ -133,7 +134,7 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public ReportResponse updateReport(UUID id, UpdateReportCommand command) {
         Report report = reportRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Report (" + id + ") was not found"));
+                .orElseThrow(() -> new NotFoundException(REPORT_NOT_FOUND.formatted(id)));
 
         report.updateDetails(
                 command.title(),
@@ -150,7 +151,7 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public ReportResponse assignToReview(UUID id) {
         Report report = reportRepository.findById(id).
-                orElseThrow(() -> new NotFoundException("Report (" + id + ") was not found"));
+                orElseThrow(() -> new NotFoundException(REPORT_NOT_FOUND.formatted(id)));
         ReportStatus previousStatus = report.getStatus();
         report.assignToReview();
         Report saved = reportRepository.save(report);
@@ -163,7 +164,7 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public ReportResponse resolveReport(UUID id, ResolveReportCommand command) {
         Report report = reportRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Report (" + id + ") was not found"));
+                .orElseThrow(() -> new NotFoundException(REPORT_NOT_FOUND.formatted(id)));
         ReportStatus previousStatus = report.getStatus();
         report.resolve(command.resolution(), command.moderatorComment(), command.moderatorVerdict());
         Report saved = reportRepository.save(report);
@@ -199,7 +200,7 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public void deleteReport(UUID id) {
         if (!reportRepository.existsById(id)) {
-            throw new NotFoundException("Report (" + id + ") was not found");
+            throw new NotFoundException(REPORT_NOT_FOUND.formatted(id));
         }
         reportRepository.deleteById(id);
 
