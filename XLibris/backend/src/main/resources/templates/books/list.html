@@ -1,50 +1,84 @@
+
 <!DOCTYPE html>
-<html lang="en"
-      xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="uk"
+      xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.w3.org/1999/xhtml">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Всі книги</title>
+
+    <title>Books — XLibris</title>
+
     <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/books.css}">
 </head>
+
 <body>
 <div class="app-layout">
+
     <aside th:replace="~{fragments/layout :: sidebar}"></aside>
 
     <main class="main-content">
+
         <div class="page-heading">
             <header th:replace="~{fragments/layout :: greeting}"></header>
 
             <a class="add-button"
-            th:href="@{/books/new}"
-            sec:authorize="hasRole('USER')">
+               th:href="@{/books/new}"
+               sec:authorize="hasRole('USER')">
                 <span aria-hidden="true">+</span>
                 Додати книгу
             </a>
         </div>
 
-        <h2 class="section-title">All books</h2>
+        <p class="success-message"
+           th:if="${successMessage != null}"
+           th:text="${successMessage}">
+        </p>
 
-        <div th:if="${successMessage}"
-             class="success-message"
-             th:text="${successMessage}">
-        </div>
-
-        <p class="empty-state" th:if="${#lists.isEmpty(books)}">
+        <p class="empty-message"
+           th:if="${#lists.isEmpty(books)}">
             Ще немає книг
         </p>
 
         <section class="book-grid" aria-label="Book list">
-            <article class="book-card" th:each="book : ${books}">
+
+            <article class="book-card"
+                     th:each="book : ${books}">
+
+                <div class="book-status"
+                     th:switch="${book.status.name()}">
+
+                    <p class="status status-available"
+                       th:case="'AVAILABLE'">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Вільна
+                    </p>
+
+                    <p class="status status-borrowed"
+                       th:case="'BORROWED'">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Позичена
+                    </p>
+
+                    <p class="status status-blocked"
+                       th:case="'BLOCKED'">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Заблокована
+                    </p>
+
+                </div>
+
                 <div class="book-card-top">
+
                     <div class="book-cover" aria-hidden="true">
                         <span>XLibris</span>
                     </div>
 
                     <div class="book-summary">
-                        <h3 class="book-title" th:text="${book.title}">
+
+                        <h3 class="book-title"
+                            th:text="${book.title}">
                             Назва
                         </h3>
 
@@ -54,10 +88,12 @@
                                : book.description}">
                             Опис книги
                         </p>
+
                     </div>
                 </div>
 
                 <dl class="book-details">
+
                     <div>
                         <dt>Жанр</dt>
                         <dd>
@@ -73,9 +109,9 @@
                     <div>
                         <dt>Автор</dt>
                         <dd th:text="${book.authorName != null
-                        ? book.authorName
-                        : 'Не вказано'}">
-                           Автор
+                            ? book.authorName
+                            : 'Не вказано'}">
+                            Автор
                         </dd>
                     </div>
 
@@ -85,33 +121,19 @@
                             Власник
                         </dd>
                     </div>
-                </dl>
 
-                <div class="book-staus" th:switch="${book.status.name()}">
-                    <p class="status status-available"
-                       th:case="'AVAILABLE'">
-                        <span class="status-dot" aria-hidden="true"></span>
-                        Вільна
-                    </p>
-                    <p class="status status-borrowed"
-                       th:case="'BORROWED'">
-                        <span class="status-dot" aria-hidden="true"></span>
-                        Позичена
-                    </p>
-                    <p class="status status-blocked"
-                       th:case="'BLOCKED'">
-                        <span class="status-dot" aria-hidden="true"></span>
-                        Заблокована
-                    </p>
-                </div>
+                </dl>
 
                 <a th:if="${editableBookIds.contains(book.id)}"
                    th:href="@{/books/{id}/edit(id=${book.id})}"
                    class="edit-button">
                     Редагувати книгу
                 </a>
+
             </article>
+
         </section>
+
     </main>
 </div>
 </body>

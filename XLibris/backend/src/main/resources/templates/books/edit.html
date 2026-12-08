@@ -27,24 +27,121 @@
                   th:object="${form}"
                   method="post">
 
-                <!-- Book title -->
+                <!-- Title and AI recognition -->
                 <div class="form-group">
-                    <label for="title">Title *</label>
 
-                    <input type="text"
-                           id="title"
-                           th:field="*{title}"
-                           maxlength="100"
-                           required>
+                    <div class="form-label-row">
+                        <label for="title">Title *</label>
+                        <span class="ai-recognition-label">AI recognition</span>
+                    </div>
+
+                    <div class="ai-input-row"
+                         style="display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%;">
+
+                        <input type="text"
+                               id="title"
+                               th:field="*{title}"
+                               maxlength="100"
+                               placeholder="Enter book title"
+                               required
+                               style="flex: 1; min-width: 0; width: auto;">
+
+                        <button type="button"
+                                id="aiRecognitionButton"
+                                class="ai-recognition-button"
+                                title="Recognize book title and author"
+                                style="flex: 0 0 auto; width: auto; min-height: 52px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; border-radius: 14px;">
+
+                            <span aria-hidden="true">✦</span>
+                            <span>Recognize</span>
+                        </button>
+                    </div>
+
+                    <input type="file"
+                           id="coverImage"
+                           accept="image/*"
+                           hidden>
 
                     <p class="field-error"
                        th:if="${#fields.hasErrors('title')}"
                        th:errors="*{title}">
                     </p>
+
                 </div>
 
-                <!-- Book description -->
+                <!-- Author -->
                 <div class="form-group">
+
+                    <label for="authorName">Author</label>
+
+                    <input type="text"
+                           id="authorName"
+                           th:field="*{authorName}"
+                           maxlength="255"
+                           placeholder="Enter author name">
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('authorName')}"
+                       th:errors="*{authorName}">
+                    </p>
+
+                </div>
+
+                <p id="aiRecognitionMessage"
+                   class="ai-recognition-message"
+                   role="status"
+                   aria-live="polite">
+                </p>
+
+                <!-- Existing genre -->
+                <div class="form-group">
+
+                    <label for="genreId">Select genre</label>
+
+                    <select id="genreId"
+                            th:field="*{genreId}">
+
+                        <option value="">Select genre</option>
+
+                        <option th:each="genre : ${genres}"
+                                th:value="${genre.id}"
+                                th:text="${genre.name}">
+                        </option>
+
+                    </select>
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('genreId')}"
+                       th:errors="*{genreId}">
+                    </p>
+
+                </div>
+
+                <!-- New genre -->
+                <div class="form-group">
+
+                    <label for="newGenreName">Or enter a new genre</label>
+
+                    <input type="text"
+                           id="newGenreName"
+                           th:field="*{newGenreName}"
+                           maxlength="50"
+                           placeholder="Enter new genre name">
+
+                    <p class="field-error"
+                       th:if="${#fields.hasErrors('newGenreName')}"
+                       th:errors="*{newGenreName}">
+                    </p>
+
+                    <small>
+                        Select an existing genre or enter a new one.
+                    </small>
+
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+
                     <label for="description">Description *</label>
 
                     <textarea id="description"
@@ -57,55 +154,10 @@
                        th:if="${#fields.hasErrors('description')}"
                        th:errors="*{description}">
                     </p>
+
                 </div>
 
-                <!-- Cover URL -->
-                <div class="form-group">
-                    <label for="photoURL">Cover photo URL</label>
-
-                    <input type="url"
-                           id="photoURL"
-                           th:field="*{photoURL}"
-                           placeholder="https://example.com/book.jpg">
-                </div>
-
-                <!-- Author -->
-                <div class="form-group">
-                    <label for="authorId">Author</label>
-
-                    <select id="authorId" th:field="*{authorId}">
-                        <option value="">Select author</option>
-
-                        <option th:each="author : ${authors}"
-                                th:value="${author.id}"
-                                th:text="${author.name}">
-                        </option>
-                    </select>
-                </div>
-
-                <!-- Genre -->
-                <div class="form-group">
-                    <label for="genreId">Genre *</label>
-
-                    <select id="genreId"
-                            th:field="*{genreId}"
-                            required>
-
-                        <option value="">Select genre</option>
-
-                        <option th:each="genre : ${genres}"
-                                th:value="${genre.id}"
-                                th:text="${genre.name}">
-                        </option>
-                    </select>
-
-                    <p class="field-error"
-                       th:if="${#fields.hasErrors('genreId')}"
-                       th:errors="*{genreId}">
-                    </p>
-                </div>
-
-                <!-- Form buttons -->
+                <!-- Buttons -->
                 <div class="form-actions">
 
                     <a th:href="@{/books}"
@@ -121,9 +173,11 @@
                 </div>
 
             </form>
+
         </section>
 
     </main>
 </div>
+<script th:src="@{/js/book-recognition.js}"></script>
 </body>
 </html>
