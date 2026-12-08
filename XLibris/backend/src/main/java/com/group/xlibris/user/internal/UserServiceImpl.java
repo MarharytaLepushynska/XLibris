@@ -4,6 +4,7 @@ import com.group.xlibris.common.IdMismatch;
 import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.user.*;
 import com.group.xlibris.user.dto.AccountStatusResponse;
+import com.group.xlibris.user.dto.ModerationUserResponse;
 import com.group.xlibris.user.dto.UserContactInfo;
 import com.group.xlibris.user.dto.UserResponse;
 import com.group.xlibris.common.AccessDeniedException;
@@ -185,6 +186,15 @@ public class UserServiceImpl implements UserService {
             case ACTIVE -> target.unblock();
         }
         return new AccountStatusResponse(target.getAccountStatus());
+    }
+
+    @Override
+    public List<ModerationUserResponse> getUsersForModeration(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("name", "id"));
+
+        return userRepository.findAll(pageable)
+                .map(ModerationUserResponse::from)
+                .getContent();
     }
 
     @Override

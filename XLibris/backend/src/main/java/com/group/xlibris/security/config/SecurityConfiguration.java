@@ -117,6 +117,9 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PATCH, "/api/users/*/status")
                         .hasAnyRole("ADMIN", "MODERATOR")
 
+                        .requestMatchers(HttpMethod.GET, "/api/users", "/api/users/moderation")
+                        .hasAnyRole("MODERATOR", "ADMIN")
+
                         .anyRequest().authenticated())
 
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -1,6 +1,7 @@
 package com.group.xlibris.user;
 
 import com.group.xlibris.user.dto.AccountStatusResponse;
+import com.group.xlibris.user.dto.ModerationUserResponse;
 import com.group.xlibris.user.internal.CreateUserCommand;
 import com.group.xlibris.user.internal.UpdateUserCommand;
 import com.group.xlibris.user.internal.UserUpdateAdminCommand;
@@ -27,4 +28,5 @@ public interface UserService {
             UUID callerId,
             AccountStatus status
     );
+    List<ModerationUserResponse> getUsersForModeration(int page, int size);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ApiError } from '../../api/client'
-import { getAccountStatus, hasUserRole, type AccountStatus } from '../auth/api'
+import { getAccountStatus, hasRole, hasUserRole, type AccountStatus } from '../auth/api'
 import { getBooks, type Book } from './api'
 import './Catalog.css'
 
@@ -8,6 +8,7 @@ type CatalogProps = {
   accessToken: string
   onLogout: () => void
   onUnauthorized: () => void
+  onUsers: () => void
 }
 
 const statusLabels: Record<Book['status'], string> = {
@@ -16,7 +17,7 @@ const statusLabels: Record<Book['status'], string> = {
   BLOCKED: 'Заблокована',
 }
 
-export function Catalog({ accessToken, onLogout, onUnauthorized }: CatalogProps) {
+export function Catalog({ accessToken, onLogout, onUnauthorized, onUsers }: CatalogProps) {
   const [books, setBooks] = useState<Book[] | null>(null)
   const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
@@ -47,16 +48,29 @@ export function Catalog({ accessToken, onLogout, onUnauthorized }: CatalogProps)
   }, [accessToken, onUnauthorized])
 
   const canCreate = accountStatus === 'ACTIVE' && hasUserRole(accessToken)
+  const canViewUsers = accountStatus === 'ACTIVE' && (hasRole(accessToken, 'ADMIN') || hasRole(accessToken, 'MODERATOR'))
 
   return (
     <div className="catalog-layout">
       <aside className="catalog-sidebar" aria-label="Навігація">
         <span className="catalog-logo">XLibris</span>
-        <span className="catalog-nav-current" aria-current="page">Каталог</span>
+
+        <nav className="users-nav" aria-label="Розділи">
+          <span className="catalog-nav-current" aria-current="page">
+            Каталог
+          </span>
+
+          {canViewUsers && (
+            <button className="users-nav-link" type="button" onClick={onUsers}>
+              Користувачі
+            </button>
+          )}
+        </nav>
+
         <button className="catalog-logout" type="button" onClick={onLogout}>
           Вийти
         </button>
-      </aside>
+    </aside>
 
       <main className="catalog-main">
         <header className="catalog-heading">

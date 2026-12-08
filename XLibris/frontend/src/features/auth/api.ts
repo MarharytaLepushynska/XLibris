@@ -22,13 +22,20 @@ export function getAccountStatus(accessToken: string, signal: AbortSignal) {
 }
 
 export function hasUserRole(accessToken: string): boolean {
+  return hasRole(accessToken, 'USER')
+}
+
+export type Role = 'USER' | 'MODERATOR' | 'ADMIN'
+
+export function hasRole(accessToken: string, role: Role): boolean {
   try {
     const payload = accessToken.split('.')[1]
     if (!payload) return false
 
     const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
     const { roles } = JSON.parse(atob(base64))
-    return Array.isArray(roles) && roles.includes('ROLE_USER')
+
+    return Array.isArray(roles) && roles.includes(`ROLE_${role}`)
   } catch {
     return false
   }

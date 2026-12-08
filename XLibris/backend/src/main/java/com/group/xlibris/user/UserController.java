@@ -140,4 +140,12 @@ public class UserController {
         UUID callerId = userService.getUserByEmail(principal.getUsername());
         return ResponseEntity.ok(userService.updateAccountStatus(id, callerId, request.status()));
     }
+
+    @GetMapping("/moderation")
+    public ResponseEntity<List<ModerationUserResponse>> getUsersForModeration(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "100") @Min(1) @Max(100) int size
+    ) {
+        return ResponseEntity.ok(userService.getUsersForModeration(page, size));
+    }
 }
