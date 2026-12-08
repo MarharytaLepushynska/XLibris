@@ -1,21 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import { login, type Session } from './api'
 import './Account.css'
 
-export function Account() {
-  const [session, setSession] = useState<Session | null>(null)
+type AccountProps = {
+  onLogin: (session: Session) => void
+  sessionNotice: string
+}
+
+export function Account({ onLogin, sessionNotice }: AccountProps) {
   const [pending, setPending] = useState(false)
   const [notice, setNotice] = useState('')
-
-  useEffect(() => {
-    if (!session) return
-    const timer = window.setTimeout(() => {
-      setSession(null)
-      setNotice('Сесія завершилася. Увійдіть знову.')
-    }, session.expiresIn * 1000)
-    return () => window.clearTimeout(timer)
-  }, [session])
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -25,8 +20,12 @@ export function Account() {
     setPending(true)
 
     try {
-      setSession(await login(String(fields.get('email')).trim(), String(fields.get('password'))))
+      const session = await login(
+        String(fields.get('email')).trim(),
+        String(fields.get('password')),
+      )
       form.reset()
+      onLogin(session)
     } catch (error) {
       setNotice(error instanceof ApiError && error.status === 401
         ? 'Перевірте електронну пошту й пароль.'
@@ -36,25 +35,22 @@ export function Account() {
     }
   }
 
+  const message = notice || sessionNotice
+
   return (
-  <main className="login-page">
-    <section className="login-container" aria-labelledby="auth-title">
-      <div className="login-bookmark" aria-hidden="true" />
+    <main className="login-page">
+      <section className="login-container" aria-labelledby="auth-title">
+        <div className="login-bookmark" aria-hidden="true" />
 
-      <header className="login-header">
-        <span className="login-logo">XLibris</span>
-        <h1 id="auth-title" className="login-title">
-          {session ? 'Обліковий запис' : 'З поверненням'}
-        </h1>
-      </header>
+        <header className="login-header">
+          <span className="login-logo">XLibris</span>
+          <h1 id="auth-title" className="login-title">
+            З поверненням
+          </h1>
+        </header>
 
-      {notice && <p className="alert alert-error" role="alert">{notice}</p>}
+        {message && <p className="alert alert-error" role="alert">{message}</p>}
 
-      {session ? (
-        <button className="button" type="button" onClick={() => setSession(null)}>
-          Вийти
-        </button>
-      ) : (
         <form className="login-form" onSubmit={signIn}>
           <div className="form-group">
             <label htmlFor="login-email">Електронна пошта</label>
@@ -85,8 +81,7 @@ export function Account() {
             {pending ? 'Вхід…' : 'Увійти'}
           </button>
         </form>
-      )}
-    </section>
-  </main>
-)
+      </section>
+    </main>
+  )
 }

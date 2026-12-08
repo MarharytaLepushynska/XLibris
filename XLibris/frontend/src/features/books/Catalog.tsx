@@ -1,0 +1,103 @@
+import { useEffect, useState } from 'react'
+import { ApiError } from '../../api/client'
+import { getAccountStatus, hasUserRole, type AccountStatus } from '../auth/api'
+import { getBooks, type Book } from './api'
+import './Catalog.css'
+
+type CatalogProps = {
+  accessToken: string
+  onLogout: () => void
+  onUnauthorized: () => void
+}
+
+const statusLabels: Record<Book['status'], string> = {
+  AVAILABLE: 'Вільна',
+  BORROWED: 'Позичена',
+  BLOCKED: 'Заблокована',
+}
+
+export function Catalog({ accessToken, onLogout, onUnauthorized }: CatalogProps) {
+  const [books, setBooks] = useState<Book[] | null>(null)
+  const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+
+    function handleError(error: unknown) {
+      if (signal.aborted) return
+
+      if (error instanceof ApiError && error.status === 401) {
+        onUnauthorized()
+        return
+      }
+      setLoadFailed(true)
+    }
+
+    void getBooks(accessToken, signal).then(result => {
+      if (!signal.aborted) setBooks(result)
+    }).catch(handleError)
+
+    void getAccountStatus(accessToken, signal).then(account => {
+      if (!signal.aborted) setAccountStatus(account.status)
+    }).catch(handleError)
+
+    return () => controller.abort()
+  }, [accessToken, onUnauthorized])
+
+  const canCreate = accountStatus === 'ACTIVE' && hasUserRole(accessToken)
+
+  return (
+    <div className="catalog-layout">
+      <aside className="catalog-sidebar" aria-label="Навігація">
+        <span className="catalog-logo">XLibris</span>
+        <span className="catalog-nav-current" aria-current="page">Каталог</span>
+        <button className="catalog-logout" type="button" onClick={onLogout}>
+          Вийти
+        </button>
+      </aside>
+
+      <main className="catalog-main">
+        <header className="catalog-heading">
+          <h1>Каталог книг</h1>
+          {canCreate && (
+            <button className="button catalog-add" type="button" disabled>
+              + Додати книгу
+            </button>
+          )}
+        </header>
+
+        {accountStatus === 'BLOCKED' && (
+          <p className="alert alert-error" role="status">
+            Ви заблоковані. Зверніться за поштою{' '}
+            <a href="mailto:xlibris@gmail.com">xlibris@gmail.com</a>.
+          </p>
+        )}
+
+        {loadFailed && (
+          <p className="alert alert-error" role="alert">
+            Не вдалося завантажити всі дані каталогу.
+          </p>
+        )}
+        {!loadFailed && books === null && <p role="status">Завантаження…</p>}
+        {books?.length === 0 && <p>Ще немає книг.</p>}
+
+        {books && books.length > 0 && (
+          <section className="book-grid" aria-label="Список книг">
+            {books.map(book => (
+              <article className="book-card" key={book.id}>
+                <div className="catalog-book-cover" aria-hidden="true">XLibris</div>
+                <div>
+                  <p className="catalog-book-status">{statusLabels[book.status]}</p>
+                  <h2 className="book-title">{book.title}</h2>
+                  <p>{book.description?.trim() || 'Опис відсутній.'}</p>
+                </div>
+              </article>
+            ))}
+          </section>
+        )}
+      </main>
+    </div>
+  )
+}
