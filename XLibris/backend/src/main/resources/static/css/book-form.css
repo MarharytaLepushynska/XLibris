@@ -97,17 +97,14 @@
 }
 
 .ai-recognition-message {
-    margin: 12px 0 0;
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.5;
+    margin: 0;
 }
 
-.ai-recognition-message.success {
+.ai-recognition-message.is-success {
     color: var(--available);
 }
 
-.ai-recognition-message.error {
+.ai-recognition-message.is-error {
     color: #b42318;
 }
 

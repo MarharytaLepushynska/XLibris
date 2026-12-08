@@ -1,5 +1,3 @@
-
-
 .book-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -11,7 +9,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: 22px;
+    padding: 18px;
     border: 1px solid var(--divider);
     border-radius: 20px;
     background: var(--card-bg);
@@ -26,8 +24,6 @@
     border-color: var(--border);
     box-shadow: 0 10px 24px rgb(118 84 60 / 12%);
 }
-
-
 
 .add-book-button {
     display: inline-flex;
@@ -64,12 +60,11 @@
     outline-offset: 3px;
 }
 
-
 .book-card-top {
     display: grid;
-    grid-template-columns: minmax(90px, 22%) minmax(0, 1fr);
+    grid-template-columns: minmax(100px, 27%) minmax(0, 1fr);
     align-items: start;
-    gap: 18px;
+    gap: 16px;
 }
 
 .book-cover {
@@ -79,8 +74,10 @@
     justify-content: center;
     box-sizing: border-box;
     min-width: 0;
-    min-height: 165px;
-    padding: 12px 8px 16px;
+    width: 100%;
+    height: 125px;
+    min-height: 125px;
+    padding: 10px 8px 14px;
     overflow: hidden;
     border-left: 7px solid rgb(0 0 0 / 15%);
     border-radius: 8px 12px 12px 8px;
@@ -107,7 +104,7 @@
 }
 
 .book-title {
-    margin: 3px 0 12px;
+    margin: 2px 0 8px;
     color: var(--text);
     font-family: Georgia, serif;
     font-size: 23px;
@@ -123,12 +120,11 @@
     overflow-wrap: anywhere;
 }
 
-
 .book-details {
     display: grid;
-    gap: 12px;
-    margin: 22px 0 18px;
-    padding-top: 18px;
+    gap: 9px;
+    margin: 16px 0 14px;
+    padding-top: 13px;
     border-top: 1px solid var(--divider);
 }
 
@@ -160,7 +156,6 @@
     font-size: 13px;
     font-weight: 600;
 }
-
 
 .book-status {
     position: absolute;
@@ -201,7 +196,6 @@
     color: var(--muted);
 }
 
-
 .empty-state {
     padding: 36px 24px;
     border: 1px dashed var(--border);
@@ -221,12 +215,11 @@
     font-weight: 600;
 }
 
-
 .edit-button {
     display: block;
     box-sizing: border-box;
     width: 100%;
-    padding: 12px 22px;
+    padding: 10px 20px;
     border: 1px solid transparent;
     border-radius: 30px;
     background: var(--accent);
@@ -248,7 +241,6 @@
     transform: translateY(1px);
 }
 
-
 @media (max-width: 1100px) {
     .book-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -265,8 +257,8 @@
     }
 
     .book-card-top {
-        grid-template-columns: minmax(100px, 24%) minmax(0, 1fr);
-        gap: 18px;
+        grid-template-columns: minmax(95px, 28%) minmax(0, 1fr);
+        gap: 14px;
     }
 
     .book-status {
@@ -279,7 +271,9 @@
     }
 
     .book-cover {
-        min-height: 125px;
+        width: 100%;
+        height: 115px;
+        min-height: 115px;
     }
 
     .book-title {
