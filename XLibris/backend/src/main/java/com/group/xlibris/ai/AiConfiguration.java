@@ -1,6 +1,9 @@
+
 package com.group.xlibris.ai;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.google.genai.GoogleGenAiChatModel;
+import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -8,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 public class AiConfiguration {
 
     @Bean
-    public ChatClient bookAnalysisChatClient(ChatClient.Builder builder) {
-        return builder
+    public ChatClient bookAnalysisChatClient(OllamaChatModel ollamaChatModel) {
+        return ChatClient.builder(ollamaChatModel)
                 .defaultSystem("""
                         Ви є AI-асистентом бібліотечної системи XLibris.
                         Ваше завдання — аналізувати фотографії книг
@@ -24,14 +27,14 @@ public class AiConfiguration {
     }
 
     @Bean
-    public ChatClient bookRecognitionChatClient(ChatClient.Builder builder) {
-        return builder
+    public ChatClient bookRecognitionChatClient(GoogleGenAiChatModel googleGenAiChatModel) {
+        return ChatClient.builder(googleGenAiChatModel)
                 .defaultSystem("""
-                    Ви є AI-асистентом бібліотечної системи XLibris.
-                    Ваше завдання — розпізнавати назву й автора книги з фото обкладинки.
-                    Використовуйте лише те, що реально видно на зображенні.
-                    Якщо чогось не видно — повертайте null. Нічого не вигадуйте.
-                    """)
+                        Ви є AI-асистентом бібліотечної системи XLibris.
+                        Ваше завдання — розпізнавати назву й автора книги з фото обкладинки.
+                        Використовуйте лише те, що реально видно на зображенні.
+                        Якщо чогось не видно — повертайте null. Нічого не вигадуйте.
+                        """)
                 .build();
     }
 }
