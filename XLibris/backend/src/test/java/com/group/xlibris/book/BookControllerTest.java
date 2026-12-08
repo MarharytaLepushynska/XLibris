@@ -203,7 +203,8 @@ class BookControllerTest {
 
         bookRepository.save(book);
 
-        mockMvc.perform(get("/api/v1/books/{id}", bookId))
+        mockMvc.perform(get("/api/v1/books/{id}", bookId)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(bookId.toString()))
                 .andExpect(jsonPath("$.title").value("Test Book"))
@@ -250,7 +251,8 @@ class BookControllerTest {
         bookRepository.save(book1);
         bookRepository.save(book2);
 
-        mockMvc.perform(get("/api/v1/books"))
+        mockMvc.perform(get("/api/v1/books")
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[*].id")
@@ -370,7 +372,8 @@ class BookControllerTest {
     void shouldReturnNotFound() throws Exception {
         UUID unknownId = UUID.randomUUID();
 
-        mockMvc.perform(get("/api/v1/books/{id}", unknownId))
+        mockMvc.perform(get("/api/v1/books/{id}", unknownId)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Resource not found"));
     }

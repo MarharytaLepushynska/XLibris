@@ -115,7 +115,8 @@ class AuthorControllerTest {
     void getAuthorById() throws Exception {
         UUID id = createAuthorThroughApi("Test Author");
 
-        mockMvc.perform(get("/api/v1/authors/{id}", id))
+        mockMvc.perform(get("/api/v1/authors/{id}", id)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.name").value("Test Author"));
@@ -125,7 +126,8 @@ class AuthorControllerTest {
     void getAllAuthors() throws Exception {
         createAuthorThroughApi("Test Author");
 
-        mockMvc.perform(get("/api/v1/authors"))
+        mockMvc.perform(get("/api/v1/authors")
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[*].name")
@@ -170,7 +172,8 @@ class AuthorControllerTest {
 
         assertEquals(0L, count);
 
-        mockMvc.perform(get("/api/v1/authors/{id}", id))
+        mockMvc.perform(get("/api/v1/authors/{id}", id)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound());
     }
 
@@ -178,7 +181,8 @@ class AuthorControllerTest {
     void shouldReturnNotFoundProblemDetail() throws Exception {
         UUID id = UUID.randomUUID();
 
-        mockMvc.perform(get("/api/v1/authors/{id}", id))
+        mockMvc.perform(get("/api/v1/authors/{id}", id)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Resource not found"))
                 .andExpect(jsonPath("$.detail")

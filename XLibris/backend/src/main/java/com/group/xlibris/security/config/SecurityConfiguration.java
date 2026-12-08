@@ -60,15 +60,6 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
-                        .requestMatchers(HttpMethod.GET,
-                                "/api/v1/books",
-                                "/api/v1/books/**",
-                                "/api/v1/authors",
-                                "/api/v1/authors/**",
-                                "/api/v1/genres",
-                                "/api/v1/genres/**")
-                        .permitAll()
-
                         .requestMatchers(HttpMethod.POST, "/api/v1/books")
                         .hasRole("USER")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/books/*")

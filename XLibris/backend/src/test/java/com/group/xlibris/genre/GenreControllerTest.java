@@ -115,7 +115,8 @@ class GenreControllerTest {
     void getGenreById() throws Exception {
         UUID id = createGenreThroughApi("Fantasy");
 
-        mockMvc.perform(get("/api/v1/genres/{id}", id))
+        mockMvc.perform(get("/api/v1/genres/{id}", id)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.name").value("Fantasy"));
@@ -125,7 +126,8 @@ class GenreControllerTest {
     void getAllGenres() throws Exception {
         createGenreThroughApi("Fantasy");
 
-        mockMvc.perform(get("/api/v1/genres"))
+        mockMvc.perform(get("/api/v1/genres")
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$[?(@.name == 'Fantasy')]").exists());
@@ -169,7 +171,8 @@ class GenreControllerTest {
 
         assertEquals(0L, count);
 
-        mockMvc.perform(get("/api/v1/genres/{id}", id))
+        mockMvc.perform(get("/api/v1/genres/{id}", id)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound());
     }
 
@@ -177,7 +180,8 @@ class GenreControllerTest {
     void shouldReturnNotFoundProblemDetail() throws Exception {
         UUID id = UUID.randomUUID();
 
-        mockMvc.perform(get("/api/v1/genres/{id}", id))
+        mockMvc.perform(get("/api/v1/genres/{id}", id)
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Resource not found"))
                 .andExpect(jsonPath("$.detail")
