@@ -20,6 +20,38 @@ import java.util.UUID;
 public class User {
     protected User () {}
 
+    public User(
+            UUID id,
+            String name,
+            String city,
+            String photoURL,
+            String email,
+            String phone,
+            Instant registrationDate,
+            Role role,
+            String password,
+            Double ownerRating,
+            Double borrowerRating,
+            int successfulOwnerLoans,
+            int successfulBorrowerLoans,
+            int overdueReturnsCount
+    ) {
+        this.id = id;
+        this.name = name;
+        this.city = city;
+        this.photoURL = photoURL;
+        this.email = email;
+        this.phone = phone;
+        this.registrationDate = registrationDate;
+        this.role = role;
+        this.password = password;
+        this.ownerRating = ownerRating;
+        this.borrowerRating = borrowerRating;
+        this.successfulOwnerLoans = successfulOwnerLoans;
+        this.successfulBorrowerLoans = successfulBorrowerLoans;
+        this.overdueReturnsCount = overdueReturnsCount;
+    }
+
     @Id
     private UUID id;
 
@@ -54,6 +86,10 @@ public class User {
     private int successfulBorrowerLoans;
     private int overdueReturnsCount;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "account_status", nullable = false, length = 16)
+    private AccountStatus accountStatus = AccountStatus.ACTIVE;
+
     public static User create(CreateUserCommand command) {
         return new User (
                 UUID.randomUUID(),
@@ -65,7 +101,8 @@ public class User {
                 Instant.now(),
                 Role.USER,
                 command.password(),
-                0.0, 0.0, 0, 0, 0
+                0.0, 0.0, 0, 0, 0,
+                AccountStatus.ACTIVE
         );
     }
 
@@ -89,6 +126,14 @@ public class User {
         this.successfulOwnerLoans = command.successfulOwnerLoans();
         this.successfulBorrowerLoans = command.successfulBorrowerLoans();
         this.overdueReturnsCount = command.overdueReturnsCount();
+    }
+
+    public void block() {
+        this.accountStatus = AccountStatus.BLOCKED;
+    }
+
+    public void unblock() {
+        this.accountStatus = AccountStatus.ACTIVE;
     }
 
     public void setPassword(String password) {

@@ -1,18 +1,36 @@
 package com.group.xlibris.security.config;
 
+import com.group.xlibris.security.BlockedAccountFilter;
+import com.group.xlibris.user.AccountStatus;
+import com.group.xlibris.user.UserService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.ExceptionTranslationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 @Configuration
 public class WebSecurityConfiguration {
 
     @Bean
     @Order(2)
-    public SecurityFilterChain webFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain webFilterChain(HttpSecurity http, UserService userService) throws Exception {
+        var paths = PathPatternRequestMatcher.withDefaults();
+
+        var blockedAccountFilter = new BlockedAccountFilter(
+                userService,
+                new OrRequestMatcher(
+                        paths.matcher(HttpMethod.GET, "/books"),
+                        paths.matcher(HttpMethod.GET, "/css/**"),
+                        paths.matcher(HttpMethod.GET, "/js/**"),
+                        paths.matcher(HttpMethod.GET, "/images/**")
+                )
+        );
+
         return http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
@@ -34,6 +52,10 @@ public class WebSecurityConfiguration {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
+                            if (userService.getAccountStatus(authentication.getName()).status() == AccountStatus.BLOCKED) {
+                                response.sendRedirect(request.getContextPath() + "/books");
+                                return;
+                            }
                             var authorities = authentication.getAuthorities();
 
                             if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
@@ -49,6 +71,7 @@ public class WebSecurityConfiguration {
                 )
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logout"))
+                .addFilterAfter(blockedAccountFilter, ExceptionTranslationFilter.class)
                 .build();
     }
 }

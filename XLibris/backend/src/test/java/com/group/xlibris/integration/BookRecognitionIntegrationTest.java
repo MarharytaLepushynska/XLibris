@@ -6,6 +6,8 @@ import com.group.xlibris.author.Author;
 import com.group.xlibris.author.AuthorRepository;
 import com.group.xlibris.genre.Genre;
 import com.group.xlibris.genre.GenreRepository;
+import com.group.xlibris.user.UserService;
+import com.group.xlibris.user.internal.CreateUserCommand;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -49,8 +52,15 @@ import static org.hamcrest.Matchers.nullValue;
 @SpringBootTest(properties = "security.jwt.secret=xlibris-ai-integration-test-secret-key")
 @ActiveProfiles("test")
 @Import(TestcontainersConfiguration.class)
-@WithMockUser(roles = "USER")
+@WithMockUser(username = "ai-analysis-test@example.com", roles = "USER")
 class BookRecognitionIntegrationTest {
+    private static final String TEST_USER_EMAIL = "ai-analysis-test@example.com";
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private JdbcClient jdbcClient;
 
     @Autowired
     private WebApplicationContext context;
@@ -77,6 +87,15 @@ class BookRecognitionIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        userService.createUser(new CreateUserCommand(
+                "AI Test User",
+                "Kyiv",
+                null,
+                TEST_USER_EMAIL,
+                "+380501234567",
+                "TestPassword123"
+        ));
+
         when(chatModel.getOptions())
                 .thenReturn(ChatOptions.builder().build());
 
@@ -90,6 +109,9 @@ class BookRecognitionIntegrationTest {
         repository.deleteAllInBatch();
         authorRepository.deleteById(authorId);
         genreRepository.deleteById(genreId);
+        jdbcClient.sql("DELETE FROM users WHERE email = :email")
+                .param("email", TEST_USER_EMAIL)
+                .update();
     }
 
     @Test

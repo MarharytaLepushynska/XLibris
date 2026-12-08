@@ -1,7 +1,12 @@
 package com.group.xlibris.security.config;
 
+import com.group.xlibris.security.BlockedAccountFilter;
+import com.group.xlibris.user.UserService;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.web.access.ExceptionTranslationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import tools.jackson.databind.ObjectMapper;
 import com.group.xlibris.security.error.ProblemDetailAccessDeniedHandler;
 import com.group.xlibris.security.error.ProblemDetailAuthenticationEntryPoint;
@@ -38,13 +43,22 @@ public class SecurityConfiguration {
             JwtAuthenticationFilter jwtAuthenticationFilter,
             AuthenticationEntryPoint authEntryPoint,
             ProblemDetailAuthenticationEntryPoint authenticationEntryPoint,
-            ProblemDetailAccessDeniedHandler accessDeniedHandler) throws Exception {
+            ProblemDetailAccessDeniedHandler accessDeniedHandler,
+            UserService userService) throws Exception {
 
         JwtLoginFilter jwtLoginFilter = new JwtLoginFilter(
                 authenticationManager,
                 jwtService,
                 objectMapper,
                 authEntryPoint
+        );
+
+        var paths = PathPatternRequestMatcher.withDefaults();
+        var blockedAccountFilter = new BlockedAccountFilter(userService,
+                new OrRequestMatcher(
+                        paths.matcher(HttpMethod.GET, "/api/v1/books"),
+                        paths.matcher(HttpMethod.GET, "/api/users/me/status")
+                )
         );
 
         return http
@@ -100,10 +114,14 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/*")
                         .hasRole("MODERATOR")
 
+                        .requestMatchers(HttpMethod.PATCH, "/api/users/*/status")
+                        .hasAnyRole("ADMIN", "MODERATOR")
+
                         .anyRequest().authenticated())
 
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAt(jwtLoginFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(blockedAccountFilter, ExceptionTranslationFilter.class)
                 .build();
     }
 

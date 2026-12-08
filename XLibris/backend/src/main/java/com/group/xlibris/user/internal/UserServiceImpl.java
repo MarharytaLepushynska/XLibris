@@ -3,9 +3,11 @@ package com.group.xlibris.user.internal;
 import com.group.xlibris.common.IdMismatch;
 import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.user.*;
+import com.group.xlibris.user.dto.AccountStatusResponse;
 import com.group.xlibris.user.dto.UserContactInfo;
 import com.group.xlibris.user.dto.UserResponse;
 import com.group.xlibris.common.AccessDeniedException;
+import jakarta.transaction.Transactional;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -149,6 +151,40 @@ public class UserServiceImpl implements UserService {
                 .map(User::getId)
                 .orElseThrow(() ->
                         new NotFoundException("User not found"));
+    }
+
+    @Override
+    public AccountStatusResponse getAccountStatus(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        return new AccountStatusResponse(user.getAccountStatus());
+    }
+
+    @Override
+    @Transactional
+    public AccountStatusResponse updateAccountStatus(UUID targetId, UUID callerId, AccountStatus status) {
+        User caller = findUserOrThrow(callerId);
+
+        if (caller.getAccountStatus() != AccountStatus.ACTIVE
+                || caller.getRole() == Role.USER
+                || callerId.equals(targetId)) {
+            throw new AccessDeniedException("You cannot change this account's status");
+        }
+
+        User target = findUserOrThrow(targetId);
+        boolean canManageTarget = target.getRole() == Role.USER
+                || (caller.getRole() == Role.ADMIN && target.getRole() == Role.MODERATOR);
+
+        if (!canManageTarget) {
+            throw new AccessDeniedException("You cannot change this account's status");
+        }
+
+        switch (status) {
+            case BLOCKED -> target.block();
+            case ACTIVE -> target.unblock();
+        }
+        return new AccountStatusResponse(target.getAccountStatus());
     }
 
     @Override

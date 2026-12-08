@@ -2,10 +2,7 @@ package com.group.xlibris.user;
 
 import com.group.xlibris.common.OnCreate;
 import com.group.xlibris.common.OnUpdate;
-import com.group.xlibris.user.dto.AdminUserUpdateRequest;
-import com.group.xlibris.user.dto.UserContactInfo;
-import com.group.xlibris.user.dto.UserRequest;
-import com.group.xlibris.user.dto.UserResponse;
+import com.group.xlibris.user.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -125,5 +122,22 @@ public class UserController {
         UUID callerId = userService.getUserByEmail(principal.getUsername());
         userService.removeUser(id, callerId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me/status")
+    public ResponseEntity<AccountStatusResponse> getMyAccountStatus(@AuthenticationPrincipal UserDetails principal) {
+        return ResponseEntity.ok(
+                userService.getAccountStatus(principal.getUsername())
+        );
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<AccountStatusResponse> updateAccountStatus(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal UserDetails principal,
+            @Valid @RequestBody UpdateAccountStatusRequest request
+    ) {
+        UUID callerId = userService.getUserByEmail(principal.getUsername());
+        return ResponseEntity.ok(userService.updateAccountStatus(id, callerId, request.status()));
     }
 }

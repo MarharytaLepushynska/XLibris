@@ -1,5 +1,6 @@
 package com.group.xlibris.user;
 
+import com.group.xlibris.user.dto.AccountStatusResponse;
 import com.group.xlibris.user.internal.CreateUserCommand;
 import com.group.xlibris.user.internal.UpdateUserCommand;
 import com.group.xlibris.user.internal.UserUpdateAdminCommand;
@@ -20,4 +21,10 @@ public interface UserService {
     void removeUser(UUID id, UUID callerId);
     User getEntityById(UUID id);
     UUID getUserByEmail(String email);
+    AccountStatusResponse getAccountStatus(String email);
+    AccountStatusResponse updateAccountStatus(
+            UUID targetId,
+            UUID callerId,
+            AccountStatus status
+    );
 }
