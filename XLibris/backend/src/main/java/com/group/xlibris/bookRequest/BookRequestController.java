@@ -1,10 +1,14 @@
 package com.group.xlibris.bookRequest;
 
 import com.group.xlibris.audit.AuditRequest;
+import com.group.xlibris.bookRequest.dto.BookRequestCardResponse;
 import com.group.xlibris.bookRequest.dto.BookRequestCreate;
 import com.group.xlibris.bookRequest.dto.BookRequestResponse;
 import com.group.xlibris.bookRequest.dto.BookRequestUpdateStatus;
+import com.group.xlibris.bookRequest.internal.UpdateBookRequestCommand;
+import com.group.xlibris.common.AccessDeniedException;
 import com.group.xlibris.common.BookRequestStatus;
+import com.group.xlibris.user.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -13,6 +17,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -27,9 +32,11 @@ import java.util.UUID;
 @Tag(name = "Book requests", description = "Endpoints for managing book borrowing requests")
 public class BookRequestController {
     private final BookRequestService service;
+    private final UserService userService;
 
-    public BookRequestController(BookRequestService service) {
+    public BookRequestController(BookRequestService service, UserService userService) {
         this.service = service;
+        this.userService = userService;
     }
 
     @GetMapping("/{id}")
@@ -86,8 +93,20 @@ public class BookRequestController {
             @ApiResponse(responseCode = "404", description = "Book request not found")
     })
     @AuditRequest("BOOK_REQUEST_UPDATE_STATUS")
-    public ResponseEntity<BookRequestResponse> updateStatus (@PathVariable UUID id, @Valid @RequestBody BookRequestUpdateStatus request) {
-        return ResponseEntity.ok(service.updateStatus(request.toCommand(id)));
+    public ResponseEntity<BookRequestResponse> updateStatus(
+            @PathVariable UUID id,
+            @Valid @RequestBody BookRequestUpdateStatus request,
+            Authentication authentication
+    ) {
+        UUID actorId = userService.getUserByEmail(authentication.getName());
+
+        if (request.actorId() != null && !actorId.equals(request.actorId())) {
+            throw new AccessDeniedException("Actor must match the authenticated user");
+        }
+
+        return ResponseEntity.ok(service.updateStatus(
+                new UpdateBookRequestCommand(id, actorId, request.status())
+        ));
     }
 
     @DeleteMapping("/{id}")
@@ -100,5 +119,11 @@ public class BookRequestController {
     public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/mine")
+    public List<BookRequestCardResponse> getMine(Authentication authentication) {
+        UUID userId = userService.getUserByEmail(authentication.getName());
+        return service.getMine(userId);
     }
 }

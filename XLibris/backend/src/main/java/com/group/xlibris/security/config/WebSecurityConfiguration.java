@@ -53,7 +53,7 @@ public class WebSecurityConfiguration {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
-                            if (userService.getAccountStatus(authentication.getName()).status() == AccountStatus.BLOCKED) {
+                            if (userService.getAccountStatus(authentication.getName()) == AccountStatus.BLOCKED) {
                                 response.sendRedirect(request.getContextPath() + BOOKS_PATH);
                                 return;
                             }

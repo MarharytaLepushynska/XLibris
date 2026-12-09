@@ -127,7 +127,7 @@ public class UserController {
     @GetMapping("/me/status")
     public ResponseEntity<AccountStatusResponse> getMyAccountStatus(@AuthenticationPrincipal UserDetails principal) {
         return ResponseEntity.ok(
-                userService.getAccountStatus(principal.getUsername())
+                new AccountStatusResponse(userService.getAccountStatus(principal.getUsername()))
         );
     }
 

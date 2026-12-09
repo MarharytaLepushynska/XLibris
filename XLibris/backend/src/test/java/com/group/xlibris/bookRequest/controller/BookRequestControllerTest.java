@@ -309,7 +309,7 @@ class BookRequestControllerTest {
         BookRequestUpdateStatus request = new BookRequestUpdateStatus(ownerId, BookRequestStatus.APPROVED);
 
         mvc.perform(patch("/api/book-requests/{id}", requestId)
-                        .with(user("anna@gmail.com").roles("USER"))
+                        .with(user("m@gmail.com").roles("USER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -357,7 +357,7 @@ class BookRequestControllerTest {
         BookRequestUpdateStatus request = new BookRequestUpdateStatus(ownerId, BookRequestStatus.APPROVED);
 
         mvc.perform(patch("/api/book-requests/{id}", id)
-                        .with(user("anna@gmail.com").roles("USER"))
+                        .with(user("m@gmail.com").roles("USER"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound())

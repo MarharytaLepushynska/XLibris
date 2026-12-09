@@ -155,11 +155,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public AccountStatusResponse getAccountStatus(String email) {
+    public AccountStatus getAccountStatus(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        return new AccountStatusResponse(user.getAccountStatus());
+        return user.getAccountStatus();
     }
 
     @Override

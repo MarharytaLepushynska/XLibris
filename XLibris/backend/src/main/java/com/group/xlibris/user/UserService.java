@@ -22,7 +22,7 @@ public interface UserService {
     void removeUser(UUID id, UUID callerId);
     User getEntityById(UUID id);
     UUID getUserByEmail(String email);
-    AccountStatusResponse getAccountStatus(String email);
+    AccountStatus getAccountStatus(String email);
     AccountStatusResponse updateAccountStatus(
             UUID targetId,
             UUID callerId,

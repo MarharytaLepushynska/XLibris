@@ -5,7 +5,7 @@ import com.group.xlibris.book.Book;
 import com.group.xlibris.book.dto.BookResponse;
 import com.group.xlibris.book.BookStatus;
 import com.group.xlibris.book.BookService;
-
+import com.group.xlibris.bookRequest.dto.BookRequestCardResponse;
 import com.group.xlibris.bookRequest.dto.BookRequestResponse;
 import com.group.xlibris.bookRequest.BookRequestService;
 import com.group.xlibris.common.BookRequestStatus;
@@ -27,10 +27,7 @@ import org.slf4j.LoggerFactory;
 
 import org.springframework.data.domain.Pageable;
 import java.time.Instant;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class BookRequestServiceImpl implements BookRequestService {
@@ -217,5 +214,68 @@ public class BookRequestServiceImpl implements BookRequestService {
         }
 
         return statistics;
+    }
+
+    @Override
+    @Transactional
+    public List<BookRequestCardResponse> getMine(UUID userId) {
+        Map<UUID, Map<UUID, Integer>> positionsByBook = new HashMap<>();
+
+        return repository.findMineWithDetails(userId).stream()
+                .map(request -> {
+                    Book book = request.getBook();
+                    boolean incoming = request.getOwner().getId().equals(userId);
+                    User person = incoming ? request.getRequester() : request.getOwner();
+                    BookRequestStatus status = request.getStatus();
+
+                    Integer position = null;
+                    if (status.isOpen()) {
+                        Map<UUID, Integer> positions = positionsByBook.computeIfAbsent(
+                                book.getId(), bookId -> {
+                                    List<BookRequestEntity> queue = getOpenRequests(bookId);
+                                    Map<UUID, Integer> result = new HashMap<>();
+                                    for (int i = 0; i < queue.size(); i++) {
+                                        result.put(queue.get(i).getId(), i + 1);
+                                    }
+                                    return result;
+                                });
+                        position = positions.get(request.getId());
+                    }
+
+                    boolean firstAndAvailable = Integer.valueOf(1).equals(position)
+                            && book.getStatus() == BookStatus.AVAILABLE;
+
+                    List<BookRequestStatus> actions = new ArrayList<>();
+                    if (status.isOpen()) {
+                        if (incoming && book.getOwner().getId().equals(userId)) {
+                            if (status == BookRequestStatus.PENDING && firstAndAvailable) {
+                                actions.add(BookRequestStatus.APPROVED);
+                            }
+                            actions.add(BookRequestStatus.REJECTED);
+                        } else if (!incoming) {
+                            if (status == BookRequestStatus.APPROVED && firstAndAvailable) {
+                                actions.add(BookRequestStatus.FULFILLED);
+                            }
+                            actions.add(BookRequestStatus.CANCELLED);
+                        }
+                    }
+
+                    return new BookRequestCardResponse(
+                            request.getId(),
+                            incoming,
+                            book.getTitle(),
+                            person.getName(),
+                            person.getCity(),
+                            incoming ? person.getBorrowerRating() : person.getOwnerRating(),
+                            incoming ? person.getOverdueReturnsCount() : null,
+                            request.getDesiredDurationDays(),
+                            status,
+                            request.getCreatedAt(),
+                            request.getRespondedAt(),
+                            position,
+                            actions
+                    );
+                })
+                .toList();
     }
 }

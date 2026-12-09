@@ -120,6 +120,11 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/users", "/api/users/moderation")
                         .hasAnyRole("MODERATOR", "ADMIN")
 
+                        .requestMatchers(HttpMethod.GET, "/api/book-requests/mine")
+                        .hasRole("USER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/book-requests/*")
+                        .hasRole("USER")
+
                         .anyRequest().authenticated())
 
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

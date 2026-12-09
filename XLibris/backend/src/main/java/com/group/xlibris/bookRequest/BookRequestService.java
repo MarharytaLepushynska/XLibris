@@ -1,5 +1,6 @@
 package com.group.xlibris.bookRequest;
 
+import com.group.xlibris.bookRequest.dto.BookRequestCardResponse;
 import com.group.xlibris.bookRequest.internal.CreateBookRequestCommand;
 import com.group.xlibris.bookRequest.internal.UpdateBookRequestCommand;
 import com.group.xlibris.bookRequest.dto.BookRequestResponse;
@@ -18,4 +19,5 @@ public interface BookRequestService {
     void cancelOpenRequests(UUID bookId);
     int countPendingRequests();
     Map<BookRequestStatus, Long> getRequestStatistics();
+    List<BookRequestCardResponse> getMine(UUID userId);
 }

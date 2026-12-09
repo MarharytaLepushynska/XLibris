@@ -29,4 +29,13 @@ public interface BookRequestRepository extends JpaRepository<BookRequestEntity, 
 
     List<BookRequestEntity> findByBook_IdAndStatusInOrderByCreatedAtAsc(UUID bookId, Collection<BookRequestStatus> statuses);
     boolean existsByBook_IdAndRequester_IdAndStatusIn(UUID bookId, UUID requesterId, Collection<BookRequestStatus> statuses);
+    @Query("""
+        SELECT r FROM BookRequestEntity r
+        JOIN FETCH r.book
+        JOIN FETCH r.requester
+        JOIN FETCH r.owner
+        WHERE r.owner.id = :userId OR r.requester.id = :userId
+        ORDER BY r.createdAt DESC, r.id DESC
+        """)
+    List<BookRequestEntity> findMineWithDetails(@Param("userId") UUID userId);
 }

@@ -31,7 +31,7 @@ public class BlockedAccountFilter extends OncePerRequestFilter {
         if (authentication != null && authentication.isAuthenticated()
                 && !(authentication instanceof AnonymousAuthenticationToken)
                 && !allowedForBlockedAccount.matches(request)
-                && userService.getAccountStatus(authentication.getName()).status() == AccountStatus.BLOCKED) {
+                && userService.getAccountStatus(authentication.getName()) == AccountStatus.BLOCKED) {
             throw new AccessDeniedException("Account is blocked");
         }
 
