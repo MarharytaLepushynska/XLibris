@@ -18,6 +18,13 @@ const statusLabels: Record<Book['status'], string> = {
     BLOCKED: 'Заблокована',
 }
 
+type StatusFilter = 'ALL' | Book['status']
+const statusOrder: Book['status'][] = ['AVAILABLE', 'BORROWED', 'BLOCKED']
+
+function chipClass(active: boolean) {
+    return active ? 'filter-chip filter-chip-active' : 'filter-chip'
+}
+
 function BookCard({book}: { book: Book }) {
     return (
         <article className="book-card">
@@ -77,6 +84,10 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
     const [loadFailed, setLoadFailed] = useState(false)
     const [userId, setUserId] = useState<string | null>(null)
 
+    const [query, setQuery] = useState('')
+    const [genre, setGenre] = useState('ALL')
+    const [status, setStatus] = useState<StatusFilter>('ALL')
+
     useEffect(() => {
         const controller = new AbortController()
         const {signal} = controller
@@ -111,8 +122,32 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
     const canCreate = accountStatus === 'ACTIVE' && hasUserRole(accessToken)
     const canViewUsers = accountStatus === 'ACTIVE' && (hasRole(accessToken, 'ADMIN') || hasRole(accessToken, 'MODERATOR'))
 
-    const myBooks = books?.filter(book => book.ownerId === userId) ?? []
-    const otherBooks = books?.filter(book => book.ownerId !== userId) ?? []
+    const allBooks = books ?? []
+
+    const genres = Array.from(
+        new Set(allBooks.map(book => book.genreName).filter(Boolean) as string[])
+    ).sort((a, b) => a.localeCompare(b, 'uk'))
+
+    const search = query.trim().toLowerCase()
+    const isFiltering = search !== '' || genre !== 'ALL' || status !== 'ALL'
+
+    const visibleBooks = allBooks.filter(book => {
+        if (status !== 'ALL' && book.status !== status) return false
+        if (genre !== 'ALL' && book.genreName !== genre) return false
+        if (search === '') return true
+
+        return book.title.toLowerCase().includes(search)
+            || (book.authorName ?? '').toLowerCase().includes(search)
+    })
+
+    function resetFilters() {
+        setQuery('')
+        setGenre('ALL')
+        setStatus('ALL')
+    }
+
+    const myBooks = visibleBooks.filter(book => book.ownerId === userId)
+    const otherBooks = visibleBooks.filter(book => book.ownerId !== userId)
 
     return (
         <div className="catalog-layout">
@@ -168,15 +203,103 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
 
                 {books && (
                     <>
+                        <div className="catalog-search-field">
+                            <svg className="catalog-search-icon" viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="7"/>
+                                <path d="m20 20-3.6-3.6"/>
+                            </svg>
+
+                            <input
+                                className="catalog-search"
+                                type="search"
+                                placeholder="Що шукаєте? напр.: Кундера, Ignorance"
+                                aria-label="Пошук книг"
+                                value={query}
+                                onChange={event => setQuery(event.target.value)}
+                            />
+                        </div>
+
+                        <div className="catalog-filters">
+                            <div className="filter-row">
+                                <span className="filter-label" id="filter-genre">Жанр</span>
+                                <div className="chip-group" role="group" aria-labelledby="filter-genre">
+                                    <button
+                                        className={chipClass(genre === 'ALL')}
+                                        type="button"
+                                        aria-pressed={genre === 'ALL'}
+                                        onClick={() => setGenre('ALL')}
+                                    >
+                                        Усі
+                                    </button>
+
+                                    {genres.map(name => (
+                                        <button
+                                            key={name}
+                                            className={chipClass(genre === name)}
+                                            type="button"
+                                            aria-pressed={genre === name}
+                                            onClick={() => setGenre(name)}
+                                        >
+                                            {name}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="filter-row">
+                                <span className="filter-label" id="filter-status">Статус</span>
+                                <div className="chip-group" role="group" aria-labelledby="filter-status">
+                                    <button
+                                        className={chipClass(status === 'ALL')}
+                                        type="button"
+                                        aria-pressed={status === 'ALL'}
+                                        onClick={() => setStatus('ALL')}
+                                    >
+                                        Усі
+                                    </button>
+
+                                    {statusOrder.map(value => (
+                                        <button
+                                            key={value}
+                                            className={chipClass(status === value)}
+                                            type="button"
+                                            aria-pressed={status === value}
+                                            onClick={() => setStatus(value)}
+                                        >
+                                            <span className={`chip-dot status-${value.toLowerCase()}`} aria-hidden="true"/>
+                                            {statusLabels[value]}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="catalog-results">
+                            <p className="catalog-count" role="status">
+                                Знайдено книг: <strong>{visibleBooks.length}</strong>
+                            </p>
+
+                            {isFiltering && (
+                                <button className="catalog-reset" type="button" onClick={resetFilters}>
+                                    Скинути фільтри
+                                </button>
+                            )}
+                        </div>
+
                         <CatalogSection
                             title="Мої книги"
                             books={myBooks}
-                            emptyText="Ви ще не додали жодної книги."
+                            emptyText={isFiltering
+                                ? 'Серед ваших книг нічого не знайдено.'
+                                : 'Ви ще не додали жодної книги.'}
                         />
                         <CatalogSection
                             title="Інші книги"
                             books={otherBooks}
-                            emptyText="Інших книг поки немає."
+                            emptyText={isFiltering
+                                ? 'За цими умовами нічого не знайдено.'
+                                : 'Інших книг поки немає.'}
                         />
                     </>
                 )}
