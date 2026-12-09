@@ -10,13 +10,26 @@ import { AppLayout } from './features/components/AppLayout'
 import './styles.css'
 
 type Screen = 'catalog' | 'profile' | 'users'
+type ThemeMode = 'light' | 'dark'
+type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
 
 const SESSION_KEY = 'xlibris-session'
+const THEME_KEY = 'xlibris-theme'
+const PALETTE_KEY = 'xlibris-palette'
 
 type StoredSession = {
     accessToken: string
     tokenType: 'Bearer'
     expiresAt: number
+}
+
+function readStorage<T>(key: string, fallback: T): T {
+    try {
+        const stored = localStorage.getItem(key)
+        return stored ? (JSON.parse(stored) as T) : fallback
+    } catch {
+        return fallback
+    }
 }
 
 function loadSession(): Session | null {
@@ -68,6 +81,22 @@ function App() {
     const [sessionNotice, setSessionNotice] = useState('')
     const [screen, setScreen] = useState<Screen>('catalog')
 
+    const [theme, setTheme] = useState<ThemeMode>(() =>
+        readStorage<ThemeMode>(THEME_KEY, 'light'),
+    )
+
+    const [palette, setPalette] = useState<Palette>(() =>
+        readStorage<Palette>(PALETTE_KEY, 'latte'),
+    )
+
+    useEffect(() => {
+        localStorage.setItem(THEME_KEY, JSON.stringify(theme))
+    }, [theme])
+
+    useEffect(() => {
+        localStorage.setItem(PALETTE_KEY, JSON.stringify(palette))
+    }, [palette])
+
     function logOut() {
         clearSession()
         setScreen('catalog')
@@ -115,38 +144,53 @@ function App() {
             : screen
 
     return (
-        <AppLayout
-            accessToken={session.accessToken}
-            activeScreen={activeScreen}
-            onCatalog={() => setScreen('catalog')}
-            onProfile={() => setScreen('profile')}
-            onUsers={() => {
-                if (canOpenUsers) setScreen('users')
-            }}
-            onLogout={logOut}
-            onUnauthorized={endExpiredSession}
+        <div
+            className="app-root"
+            data-theme={theme}
+            data-palette={palette}
         >
-            {activeScreen === 'catalog' && (
-                <Catalog
-                    accessToken={session.accessToken}
-                    onUnauthorized={endExpiredSession}
-                />
-            )}
+            <AppLayout
+                accessToken={session.accessToken}
+                activeScreen={activeScreen}
+                onCatalog={() => setScreen('catalog')}
+                onProfile={() => setScreen('profile')}
+                onUsers={() => {
+                    if (canOpenUsers) setScreen('users')
+                }}
+                onLogout={logOut}
+                onUnauthorized={endExpiredSession}
+            >
+                {activeScreen === 'catalog' && (
+                    <Catalog
+                        accessToken={session.accessToken}
+                        onLogout={logOut}
+                        onUnauthorized={endExpiredSession}
+                        onUsers={() => {
+                            if (canOpenUsers) setScreen('users')
+                        }}
+                        onRequests={() => {}}
+                    />
+                )}
 
-            {activeScreen === 'profile' && (
-                <ProfilePage
-                    accessToken={session.accessToken}
-                    onUnauthorized={endExpiredSession}
-                />
-            )}
+                {activeScreen === 'profile' && (
+                    <ProfilePage
+                        accessToken={session.accessToken}
+                        onUnauthorized={endExpiredSession}
+                        theme={theme}
+                        palette={palette}
+                        onThemeChange={setTheme}
+                        onPaletteChange={setPalette}
+                    />
+                )}
 
-            {activeScreen === 'users' && canOpenUsers && (
-                <UsersPage
-                    accessToken={session.accessToken}
-                    onUnauthorized={endExpiredSession}
-                />
-            )}
-        </AppLayout>
+                {activeScreen === 'users' && canOpenUsers && (
+                    <UsersPage
+                        accessToken={session.accessToken}
+                        onUnauthorized={endExpiredSession}
+                    />
+                )}
+            </AppLayout>
+        </div>
     )
 }
 

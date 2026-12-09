@@ -1,16 +1,20 @@
+
 :root {
-  --page-bg: #faf5eb;
-  --card-bg: #fffdf8;
+  --page-bg: #f7f2e9;
+  --card-bg: #fffdf9;
   --sidebar-bg: #76543c;
-  --text: #342b25;
-  --muted: #735f50;
-  --border: #826046;
-  --divider: #dfccb0;
-  --accent: #703b43;
-  --accent-hover: #af4a58;
-  --badge-bg: #eee3cf;
-  --available: #737b32;
+  --text: #382e27;
+  --muted: #8a796b;
+  --border: #e9dfd1;
+  --divider: #dfd2c2;
+  --accent: #76543c;
+  --accent-hover: #5d402e;
+  --badge-bg: #f1e8dc;
+  --available: #68784b;
   --error-bg: #fdf0f1;
+  --input-bg: #faf7f1;
+  --soft-bg: #f1e8dc;
+  --success-bg: #edf3e8;
 
   --font-body: Arial, sans-serif;
   --font-heading: Georgia, serif;
@@ -21,17 +25,195 @@
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
+  min-height: 100%;
   margin: 0;
+}
+
+body {
   background: var(--page-bg);
   color: var(--text);
   font-family: var(--font-body);
 }
 
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
 }
+
+.app-root {
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text);
+  transition:
+          background-color 0.25s ease,
+          color 0.25s ease;
+}
+
+/* =========================================
+   LIGHT PALETTES
+   ========================================= */
+
+/* LATTE */
+.app-root[data-palette="latte"] {
+  --page-bg: #f7f2e9;
+  --card-bg: #fffdf9;
+  --sidebar-bg: #76543c;
+  --text: #382e27;
+  --muted: #8a796b;
+  --border: #e9dfd1;
+  --divider: #dfd2c2;
+  --accent: #76543c;
+  --accent-hover: #5d402e;
+  --badge-bg: #f1e8dc;
+  --available: #68784b;
+  --error-bg: #fdf0f1;
+  --input-bg: #faf7f1;
+  --soft-bg: #f1e8dc;
+  --success-bg: #edf3e8;
+}
+
+/* SAGE */
+.app-root[data-palette="sage"] {
+  --page-bg: #f1f3eb;
+  --card-bg: #fbfcf8;
+  --sidebar-bg: #526b55;
+  --text: #303b31;
+  --muted: #778574;
+  --border: #dce4d6;
+  --divider: #cbd7c5;
+  --accent: #526b55;
+  --accent-hover: #3d5340;
+  --badge-bg: #e5ebdf;
+  --available: #647c4c;
+  --error-bg: #f9eeee;
+  --input-bg: #f6f8f2;
+  --soft-bg: #e5ebdf;
+  --success-bg: #e8f0e4;
+}
+
+/* ROSE */
+.app-root[data-palette="rose"] {
+  --page-bg: #f8f0ed;
+  --card-bg: #fffaf7;
+  --sidebar-bg: #8e5965;
+  --text: #493438;
+  --muted: #967b7e;
+  --border: #eadbd8;
+  --divider: #e4cecc;
+  --accent: #8e5965;
+  --accent-hover: #75444f;
+  --badge-bg: #f0dfdc;
+  --available: #77805a;
+  --error-bg: #fbecee;
+  --input-bg: #fcf5f2;
+  --soft-bg: #f0dfdc;
+  --success-bg: #edf1e6;
+}
+
+/* ESPRESSO */
+.app-root[data-palette="espresso"] {
+  --page-bg: #eee7de;
+  --card-bg: #faf6ef;
+  --sidebar-bg: #30251f;
+  --text: #352a24;
+  --muted: #847366;
+  --border: #ded1c2;
+  --divider: #d3c1ad;
+  --accent: #62483a;
+  --accent-hover: #473328;
+  --badge-bg: #e8dccb;
+  --available: #68734b;
+  --error-bg: #f9eeee;
+  --input-bg: #f5eee5;
+  --soft-bg: #e8dccb;
+  --success-bg: #eaf0e4;
+}
+
+/* =========================================
+   DARK MODE BASE
+   ========================================= */
+
+.app-root[data-theme="dark"] {
+  --page-bg: #211e1b;
+  --card-bg: #2d2824;
+  --text: #f2e9dd;
+  --muted: #b4a393;
+  --border: #484039;
+  --divider: #484039;
+  --input-bg: #37312c;
+  --error-bg: #482f32;
+  --success-bg: #334333;
+}
+
+/* LATTE DARK */
+.app-root[data-theme="dark"][data-palette="latte"] {
+  --sidebar-bg: #171310;
+  --accent: #b58b68;
+  --accent-hover: #c99e79;
+  --badge-bg: #44372d;
+  --soft-bg: #40372f;
+  --available: #b3c18b;
+}
+
+/* SAGE DARK */
+.app-root[data-theme="dark"][data-palette="sage"] {
+  --page-bg: #1d2420;
+  --card-bg: #29332c;
+  --sidebar-bg: #151c17;
+  --text: #e8eee5;
+  --muted: #a7b5a4;
+  --border: #414e43;
+  --divider: #414e43;
+  --accent: #9db69a;
+  --accent-hover: #b4c9ae;
+  --badge-bg: #354438;
+  --input-bg: #303b32;
+  --soft-bg: #354438;
+  --available: #b4c99a;
+}
+
+/* ROSE DARK */
+.app-root[data-theme="dark"][data-palette="rose"] {
+  --page-bg: #281f22;
+  --card-bg: #35292e;
+  --sidebar-bg: #1c1518;
+  --text: #f3e7e7;
+  --muted: #c0a3a6;
+  --border: #514047;
+  --divider: #514047;
+  --accent: #d49aa3;
+  --accent-hover: #e2adb4;
+  --badge-bg: #49363d;
+  --input-bg: #403238;
+  --soft-bg: #49363d;
+  --available: #b6c18f;
+}
+
+/* ESPRESSO DARK */
+.app-root[data-theme="dark"][data-palette="espresso"] {
+  --page-bg: #191614;
+  --card-bg: #28221e;
+  --sidebar-bg: #100d0b;
+  --text: #eee3d6;
+  --muted: #b3a08e;
+  --border: #45382e;
+  --divider: #45382e;
+  --accent: #bd9673;
+  --accent-hover: #d0a986;
+  --badge-bg: #3c3028;
+  --input-bg: #332a24;
+  --soft-bg: #3c3028;
+  --available: #b4bd87;
+}
+
+/* =========================================
+   SHARED FORM ELEMENTS
+   ========================================= */
 
 .form-group {
   display: grid;
@@ -48,15 +230,15 @@ input {
   width: 100%;
   min-width: 0;
   padding: 14px 16px;
-  border: 2px solid var(--divider);
+  border: 1px solid var(--divider);
   border-radius: var(--control-radius);
-  background: var(--page-bg);
+  background: var(--input-bg);
   color: var(--text);
 }
 
 .form-input:focus {
-  border-color: var(--available);
-  outline: 2px solid var(--available);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
   background: var(--card-bg);
 }
@@ -66,9 +248,10 @@ input {
   border: 0;
   border-radius: var(--control-radius);
   background: var(--accent);
-  color: var(--page-bg);
+  color: #fffaf4;
   font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .button:hover:not(:disabled) {
@@ -96,5 +279,16 @@ input {
 .alert-error {
   border: 1px solid var(--accent);
   background: var(--error-bg);
-  color: var(--accent);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
