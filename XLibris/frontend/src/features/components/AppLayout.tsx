@@ -1,0 +1,208 @@
+
+import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
+import { hasRole } from '../auth/api'
+import { getMyProfile } from '../profile/api'
+import { ApiError } from '../../api/client'
+import './AppLayout.css'
+
+type Screen = 'catalog' | 'profile' | 'users'
+
+type Props = {
+    children: ReactNode
+    accessToken: string
+    activeScreen: Screen
+    onCatalog: () => void
+    onProfile: () => void
+    onUsers: () => void
+    onLogout: () => void
+    onUnauthorized?: () => void
+}
+
+type SidebarProfile = {
+    name: string
+    photoURL: string | null
+}
+
+export function AppLayout({
+                              children,
+                              accessToken,
+                              activeScreen,
+                              onCatalog,
+                              onProfile,
+                              onUsers,
+                              onLogout,
+                              onUnauthorized,
+                          }: Props) {
+    const [profile, setProfile] = useState<SidebarProfile>({
+        name: '',
+        photoURL: null,
+    })
+
+    const [isLoading, setIsLoading] = useState(true)
+
+    const canViewUsers =
+        hasRole(accessToken, 'ADMIN') ||
+        hasRole(accessToken, 'MODERATOR')
+
+    useEffect(() => {
+        let active = true
+        const controller = new AbortController()
+
+        async function loadSidebarProfile() {
+            setIsLoading(true)
+
+            try {
+                const userProfile = await getMyProfile(
+                    accessToken,
+                    controller.signal,
+                )
+
+                if (!active) return
+
+                setProfile({
+                    name: userProfile.name || 'Користувач',
+                    photoURL: userProfile.photoURL,
+                })
+            } catch (error) {
+                if (
+                    !active ||
+                    (error instanceof DOMException &&
+                        error.name === 'AbortError')
+                ) {
+                    return
+                }
+
+                if (
+                    error instanceof ApiError &&
+                    error.status === 401
+                ) {
+                    onUnauthorized?.()
+                    return
+                }
+
+                console.error(
+                    'Не вдалося завантажити профіль sidebar:',
+                    error,
+                )
+            } finally {
+                if (active) {
+                    setIsLoading(false)
+                }
+            }
+        }
+
+        void loadSidebarProfile()
+
+        return () => {
+            active = false
+            controller.abort()
+        }
+    }, [accessToken, activeScreen, onUnauthorized])
+
+    const displayName = profile.name || (
+        isLoading ? 'Завантаження...' : 'Користувач'
+    )
+
+    const initials = displayName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0]?.toLocaleUpperCase('uk-UA') ?? '')
+        .join('')
+
+    return (
+        <div className="app-layout">
+            <aside className="app-sidebar">
+                <div className="app-sidebar-top">
+                    <div className="app-logo">XLibris</div>
+
+                    <button
+                        className={`app-user ${
+                            activeScreen === 'profile' ? 'active' : ''
+                        }`}
+                        type="button"
+                        onClick={onProfile}
+                    >
+                        <span className="app-user-avatar">
+                            {profile.photoURL ? (
+                                <img
+                                    src={profile.photoURL}
+                                    alt=""
+                                />
+                            ) : (
+                                initials || '♙'
+                            )}
+                        </span>
+
+                        <span className="app-user-info">
+                            <strong>{displayName}</strong>
+                            <span>Мій профіль</span>
+                        </span>
+                    </button>
+
+                    <nav
+                        className="app-navigation"
+                        aria-label="Основна навігація"
+                    >
+                        <button
+                            className={`app-nav-link ${
+                                activeScreen === 'catalog' ? 'active' : ''
+                            }`}
+                            type="button"
+                            onClick={onCatalog}
+                            aria-current={
+                                activeScreen === 'catalog'
+                                    ? 'page'
+                                    : undefined
+                            }
+                        >
+                            <span
+                                className="app-nav-icon"
+                                aria-hidden="true"
+                            >
+                                ▤
+                            </span>
+                            Каталог
+                        </button>
+
+                        {canViewUsers && (
+                            <button
+                                className={`app-nav-link ${
+                                    activeScreen === 'users' ? 'active' : ''
+                                }`}
+                                type="button"
+                                onClick={onUsers}
+                                aria-current={
+                                    activeScreen === 'users'
+                                        ? 'page'
+                                        : undefined
+                                }
+                            >
+                                <span
+                                    className="app-nav-icon"
+                                    aria-hidden="true"
+                                >
+                                    ♧
+                                </span>
+                                Користувачі
+                            </button>
+                        )}
+                    </nav>
+                </div>
+
+                <button
+                    className="app-logout"
+                    type="button"
+                    onClick={onLogout}
+                >
+                    <span aria-hidden="true">↪</span>
+                    Вийти
+                </button>
+            </aside>
+
+            <div className="app-content">
+                {children}
+            </div>
+        </div>
+    )
+}
