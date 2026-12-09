@@ -21,6 +21,10 @@ export function getAccountStatus(accessToken: string, signal: AbortSignal) {
   )
 }
 
+export function getCurrentUser(accessToken: string, signal: AbortSignal) {
+  return requestJson<{ id: string; email: string }>('/api/users/me', { accessToken, signal })
+}
+
 export function hasUserRole(accessToken: string): boolean {
   return hasRole(accessToken, 'USER')
 }

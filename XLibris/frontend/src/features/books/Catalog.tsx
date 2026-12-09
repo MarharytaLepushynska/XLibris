@@ -1,117 +1,158 @@
-import { useEffect, useState } from 'react'
-import { ApiError } from '../../api/client'
-import { getAccountStatus, hasRole, hasUserRole, type AccountStatus } from '../auth/api'
-import { getBooks, type Book } from './api'
+import {useEffect, useState} from 'react'
+import {ApiError} from '../../api/client'
+import {getAccountStatus, hasRole, hasUserRole, type AccountStatus, getCurrentUser} from '../auth/api'
+import {getBooks, type Book} from './api'
 import './Catalog.css'
 
 type CatalogProps = {
-  accessToken: string
-  onLogout: () => void
-  onUnauthorized: () => void
-  onUsers: () => void
+    accessToken: string
+    onLogout: () => void
+    onUnauthorized: () => void
+    onUsers: () => void
 }
 
 const statusLabels: Record<Book['status'], string> = {
-  AVAILABLE: 'Вільна',
-  BORROWED: 'Позичена',
-  BLOCKED: 'Заблокована',
+    AVAILABLE: 'Вільна',
+    BORROWED: 'Позичена',
+    BLOCKED: 'Заблокована',
 }
 
-export function Catalog({ accessToken, onLogout, onUnauthorized, onUsers }: CatalogProps) {
-  const [books, setBooks] = useState<Book[] | null>(null)
-  const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null)
-  const [loadFailed, setLoadFailed] = useState(false)
+function BookCard({book}: { book: Book }) {
+    return (
+        <article className="book-card">
+            <div className="catalog-book-cover" aria-hidden="true">{book.title}</div>
+            <div>
+                <p className={`catalog-book-status status-${book.status.toLowerCase()}`}>
+                    {statusLabels[book.status]}
+                </p>
+                <h3 className="book-title">{book.title}</h3>
+                <p className="catalog-book-description">
+                    {book.description?.trim() || 'Опис відсутній.'}
+                </p>
+            </div>
+        </article>
+    )
+}
 
-  useEffect(() => {
-    const controller = new AbortController()
-    const { signal } = controller
+function CatalogSection({title, books, emptyText}: { title: string; books: Book[]; emptyText: string }) {
+    return (
+        <section className="catalog-section" aria-label={title}>
+            <h2 className="catalog-section-title">{title}</h2>
 
-    function handleError(error: unknown) {
-      if (signal.aborted) return
+            {books.length > 0 ? (
+                <div className="book-grid">
+                    {books.map(book => <BookCard key={book.id} book={book}/>)}
+                </div>
+            ) : (
+                <p className="catalog-empty">{emptyText}</p>
+            )}
+        </section>
+    )
+}
 
-      if (error instanceof ApiError && error.status === 401) {
-        onUnauthorized()
-        return
-      }
-      setLoadFailed(true)
-    }
+export function Catalog({accessToken, onLogout, onUnauthorized, onUsers}: CatalogProps) {
+    const [books, setBooks] = useState<Book[] | null>(null)
+    const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null)
+    const [loadFailed, setLoadFailed] = useState(false)
+    const [userId, setUserId] = useState<string | null>(null)
 
-    void getBooks(accessToken, signal).then(result => {
-      if (!signal.aborted) setBooks(result)
-    }).catch(handleError)
+    useEffect(() => {
+        const controller = new AbortController()
+        const {signal} = controller
 
-    void getAccountStatus(accessToken, signal).then(account => {
-      if (!signal.aborted) setAccountStatus(account.status)
-    }).catch(handleError)
+        function handleError(error: unknown) {
+            if (signal.aborted) return
 
-    return () => controller.abort()
-  }, [accessToken, onUnauthorized])
+            if (error instanceof ApiError && error.status === 401) {
+                onUnauthorized()
+                return
+            }
+            setLoadFailed(true)
+        }
 
-  const canCreate = accountStatus === 'ACTIVE' && hasUserRole(accessToken)
-  const canViewUsers = accountStatus === 'ACTIVE' && (hasRole(accessToken, 'ADMIN') || hasRole(accessToken, 'MODERATOR'))
+        void getBooks(accessToken, signal).then(result => {
+            if (!signal.aborted) setBooks(result)
+        }).catch(handleError)
 
-  return (
-    <div className="catalog-layout">
-      <aside className="catalog-sidebar" aria-label="Навігація">
-        <span className="catalog-logo">XLibris</span>
+        void getAccountStatus(accessToken, signal).then(account => {
+            if (!signal.aborted) setAccountStatus(account.status)
+        }).catch(handleError)
 
-        <nav className="users-nav" aria-label="Розділи">
+        void getCurrentUser(accessToken, signal).then(user => {
+            if (!signal.aborted) setUserId(user.id)
+        }).catch(handleError)
+
+        return () => controller.abort()
+    }, [accessToken, onUnauthorized])
+
+    const canCreate = accountStatus === 'ACTIVE' && hasUserRole(accessToken)
+    const canViewUsers = accountStatus === 'ACTIVE' && (hasRole(accessToken, 'ADMIN') || hasRole(accessToken, 'MODERATOR'))
+
+    const myBooks = books?.filter(book => book.ownerId === userId) ?? []
+    const otherBooks = books?.filter(book => book.ownerId !== userId) ?? []
+
+    return (
+        <div className="catalog-layout">
+            <aside className="catalog-sidebar" aria-label="Навігація">
+                <span className="catalog-logo">XLibris</span>
+
+                <nav className="users-nav" aria-label="Розділи">
           <span className="catalog-nav-current" aria-current="page">
             Каталог
           </span>
 
-          {canViewUsers && (
-            <button className="users-nav-link" type="button" onClick={onUsers}>
-              Користувачі
-            </button>
-          )}
-        </nav>
+                    {canViewUsers && (
+                        <button className="users-nav-link" type="button" onClick={onUsers}>
+                            Користувачі
+                        </button>
+                    )}
+                </nav>
 
-        <button className="catalog-logout" type="button" onClick={onLogout}>
-          Вийти
-        </button>
-    </aside>
+                <button className="catalog-logout" type="button" onClick={onLogout}>
+                    Вийти
+                </button>
+            </aside>
 
-      <main className="catalog-main">
-        <header className="catalog-heading">
-          <h1>Каталог книг</h1>
-          {canCreate && (
-            <button className="button catalog-add" type="button" disabled>
-              + Додати книгу
-            </button>
-          )}
-        </header>
+            <main className="catalog-main">
+                <header className="catalog-heading">
+                    <h1>Каталог книг</h1>
+                    {canCreate && (
+                        <button className="button catalog-add" type="button" disabled>
+                            + Додати книгу
+                        </button>
+                    )}
+                </header>
 
-        {accountStatus === 'BLOCKED' && (
-          <p className="alert alert-error" role="status">
-            Ви заблоковані. Зверніться за поштою{' '}
-            <a href="mailto:xlibris@gmail.com">xlibris@gmail.com</a>.
-          </p>
-        )}
+                {accountStatus === 'BLOCKED' && (
+                    <p className="alert alert-error" role="status">
+                        Ви заблоковані. Зверніться за поштою{' '}
+                        <a href="mailto:xlibris@gmail.com">xlibris@gmail.com</a>.
+                    </p>
+                )}
 
-        {loadFailed && (
-          <p className="alert alert-error" role="alert">
-            Не вдалося завантажити всі дані каталогу.
-          </p>
-        )}
-        {!loadFailed && books === null && <p role="status">Завантаження…</p>}
-        {books?.length === 0 && <p>Ще немає книг.</p>}
+                {loadFailed && (
+                    <p className="alert alert-error" role="alert">
+                        Не вдалося завантажити всі дані каталогу.
+                    </p>
+                )}
 
-        {books && books.length > 0 && (
-          <section className="book-grid" aria-label="Список книг">
-            {books.map(book => (
-              <article className="book-card" key={book.id}>
-                <div className="catalog-book-cover" aria-hidden="true">XLibris</div>
-                <div>
-                  <p className="catalog-book-status">{statusLabels[book.status]}</p>
-                  <h2 className="book-title">{book.title}</h2>
-                  <p>{book.description?.trim() || 'Опис відсутній.'}</p>
-                </div>
-              </article>
-            ))}
-          </section>
-        )}
-      </main>
-    </div>
-  )
+                {!loadFailed && books === null && <p role="status">Завантаження…</p>}
+
+                {books && (
+                    <>
+                        <CatalogSection
+                            title="Мої книги"
+                            books={myBooks}
+                            emptyText="Ви ще не додали жодної книги."
+                        />
+                        <CatalogSection
+                            title="Інші книги"
+                            books={otherBooks}
+                            emptyText="Інших книг поки немає."
+                        />
+                    </>
+                )}
+            </main>
+        </div>
+    )
 }

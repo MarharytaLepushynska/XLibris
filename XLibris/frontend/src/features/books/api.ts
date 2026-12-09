@@ -5,6 +5,7 @@ export type Book = {
   title: string
   description: string | null
   status: 'AVAILABLE' | 'BORROWED' | 'BLOCKED'
+  ownerId: string
 }
 
 export function getBooks(accessToken: string, signal: AbortSignal) {
