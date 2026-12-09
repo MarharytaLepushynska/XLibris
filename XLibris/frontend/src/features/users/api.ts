@@ -18,23 +18,35 @@ export type ModerationUser = {
   overdueReturnsCount: number
 }
 
+
+type ModerationUserDto = Omit<ModerationUser, 'photoURL'> & {
+  photoUrl: string | null
+}
+
 export async function getModerationUsers(
-  accessToken: string,
-  signal: AbortSignal,
+    accessToken: string,
+    signal: AbortSignal,
 ): Promise<ModerationUser[]> {
   const size = 100
   const users: ModerationUser[] = []
 
   for (let page = 0; ; page += 1) {
-    const batch = await requestJson<ModerationUser[]>(
-      `/api/users/moderation?page=${page}&size=${size}`,
-      { accessToken, signal },
+    const batch = await requestJson<ModerationUserDto[]>(
+        `/api/users/moderation?page=${page}&size=${size}`,
+        { accessToken, signal },
     )
 
-    users.push(...batch)
+    users.push(
+        ...batch.map(user => ({
+          ...user,
+          photoURL: user.photoUrl,
+        })),
+    )
+
     if (batch.length < size) return users
   }
 }
+
 
 export function updateAccountStatus(
   accessToken: string,
@@ -71,5 +83,24 @@ export function updateUserAsAdmin(
   return requestJson<AdminUserUpdateResponse>(
     `/api/users/${encodeURIComponent(request.id)}/admin`,
     { accessToken, method: 'PUT', body: request },
+  )
+}
+
+export type UserContactInfo = {
+  email: string
+  phone: string
+}
+
+export function getUserContactInfo(
+    userId: string,
+    accessToken: string,
+    signal?: AbortSignal,
+): Promise<UserContactInfo> {
+  return requestJson<UserContactInfo>(
+      `/api/users/${encodeURIComponent(userId)}/contact`,
+      {
+        accessToken,
+        signal,
+      },
   )
 }
