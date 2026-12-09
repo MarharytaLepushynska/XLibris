@@ -224,3 +224,85 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/*це до формочки редагування*/
+.user-card-actions,
+.user-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.user-card-actions {
+  margin-top: auto;
+}
+
+.user-card-actions > button {
+  flex: 1 1 130px;
+  width: auto;
+  margin: 0;
+}
+
+.user-edit-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(16px, 4vw, 24px);
+  overflow: auto;
+  border: 1px solid var(--divider);
+  border-radius: 22px;
+  background: var(--card-bg);
+  color: var(--text);
+  box-shadow: 0 20px 56px rgb(52 43 37 / 24%);
+}
+
+.user-edit-dialog::backdrop {
+  background: rgb(52 43 37 / 45%);
+}
+
+.user-edit-dialog h2 {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-family: var(--font-heading);
+}
+
+.user-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 16px;
+}
+
+.user-edit-grid label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.user-edit-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.user-edit-button {
+  padding: 11px 16px;
+  border: 1px solid var(--divider);
+  border-radius: 13px;
+  background: var(--page-bg);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.user-edit-button:hover:not(:disabled) {
+  background: var(--badge-bg);
+}
+
+.user-edit-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.user-edit-button:disabled {
+  opacity: .65;
+  cursor: default;
+}

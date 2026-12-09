@@ -7,6 +7,7 @@ export type ModerationUser = {
   email: string
   phone: string | null
   city: string
+  photoURL: string | null
   registrationDate: string
   role: Role
   accountStatus: AccountStatus
@@ -43,5 +44,32 @@ export function updateAccountStatus(
   return requestJson<{ status: AccountStatus }>(
     `/api/users/${encodeURIComponent(userId)}/status`,
     { accessToken, method: 'PATCH', body: { status } },
+  )
+}
+
+export type AdminUserUpdateRequest = Pick<
+  ModerationUser,
+  | 'id' | 'name' | 'city' | 'photoURL' | 'email' | 'role'
+  | 'successfulOwnerLoans' | 'successfulBorrowerLoans' | 'overdueReturnsCount'
+> & {
+  phone: string
+  ownerRating: number
+  borrowerRating: number
+}
+
+type AdminUserUpdateResponse = Pick<
+  ModerationUser,
+  | 'id' | 'name' | 'city' | 'photoURL' | 'role'
+  | 'ownerRating' | 'borrowerRating'
+  | 'successfulOwnerLoans' | 'successfulBorrowerLoans' | 'overdueReturnsCount'
+>
+
+export function updateUserAsAdmin(
+  accessToken: string,
+  request: AdminUserUpdateRequest,
+) {
+  return requestJson<AdminUserUpdateResponse>(
+    `/api/users/${encodeURIComponent(request.id)}/admin`,
+    { accessToken, method: 'PUT', body: request },
   )
 }

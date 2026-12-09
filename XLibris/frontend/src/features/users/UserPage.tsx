@@ -7,6 +7,7 @@ import {
   type ModerationUser,
 } from './api'
 import './UsersPage.css'
+import { EditUserForm } from './EditUserForm'
 
 type Filter = 'ALL' | Role | 'BLOCKED'
 
@@ -53,6 +54,7 @@ export function UsersPage({
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
   const [announcement, setAnnouncement] = useState('')
+  const [editingUser, setEditingUser] = useState<ModerationUser | null>(null)
 
   const isAdmin = hasRole(accessToken, 'ADMIN')
 
@@ -178,6 +180,25 @@ export function UsersPage({
         {!users && !loadError && <p role="status">Завантаження…</p>}
         {users && visibleUsers.length === 0 && <p>Користувачів не знайдено.</p>}
 
+        {isAdmin && editingUser && (
+          <EditUserForm
+            key={editingUser.id}
+            user={editingUser}
+            accessToken={accessToken}
+            onUnauthorized={onUnauthorized}
+            onCancel={() => setEditingUser(null)}
+            onSaved={saved => {
+              setUsers(current => current?.map(item =>
+                item.id === saved.id
+                  ? { ...saved, accountStatus: item.accountStatus }
+                  : item,
+              ) ?? null)
+              setEditingUser(null)
+              setAnnouncement(`Зміни для «${saved.name}» збережено.`)
+            }}
+          />
+        )}
+
         <section className="users-grid" aria-label="Список користувачів">
           {visibleUsers.map(user => {
             const blocked = user.accountStatus === 'BLOCKED'
@@ -224,17 +245,32 @@ export function UsersPage({
                   </div>
                 </dl>
 
-                {canChangeStatus && (
-                  <button
-                    className="user-status-button"
-                    type="button"
-                    disabled={pendingId !== null}
-                    onClick={() => void toggleStatus(user)}
-                  >
-                    {pendingId === user.id
-                      ? 'Збереження…'
-                      : blocked ? 'Розблокувати' : 'Заблокувати'}
-                  </button>
+                {(isAdmin || canChangeStatus) && (
+                  <div className="user-card-actions">
+                    {isAdmin && (
+                      <button
+                        className="user-edit-button"
+                        type="button"
+                        disabled={editingUser !== null || pendingId !== null}
+                        onClick={() => setEditingUser(user)}
+                      >
+                        Редагувати
+                      </button>
+                    )}
+
+                    {canChangeStatus && (
+                      <button
+                        className="user-status-button"
+                        type="button"
+                        disabled={editingUser !== null || pendingId !== null}
+                        onClick={() => void toggleStatus(user)}
+                      >
+                        {pendingId === user.id
+                          ? 'Збереження…'
+                          : blocked ? 'Розблокувати' : 'Заблокувати'}
+                      </button>
+                    )}
+                  </div>
                 )}
               </article>
             )
