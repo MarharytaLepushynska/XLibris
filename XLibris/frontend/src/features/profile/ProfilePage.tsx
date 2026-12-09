@@ -26,18 +26,13 @@ const defaultProfile: ProfileData = {
     photoURL: '',
 }
 
-function readStorage<T>(key: string, fallback: T): T {
-    try {
-        const value = localStorage.getItem(key)
-        return value ? (JSON.parse(value) as T) : fallback
-    } catch {
-        return fallback
-    }
-}
-
 type ProfilePageProps = {
     accessToken: string
     onUnauthorized: () => void
+    theme: ThemeMode
+    palette: Palette
+    onThemeChange: (theme: ThemeMode) => void
+    onPaletteChange: (palette: Palette) => void
 }
 
 const palettes: { id: Palette; name: string; colors: string[] }[] = [
@@ -63,17 +58,17 @@ const palettes: { id: Palette; name: string; colors: string[] }[] = [
     },
 ]
 
-export function ProfilePage({ accessToken, onUnauthorized }: ProfilePageProps) {
+export function ProfilePage({
+                                accessToken,
+                                onUnauthorized,
+                                theme,
+                                palette,
+                                onThemeChange,
+                                onPaletteChange,
+                            }: ProfilePageProps) {
     const [profile, setProfile] = useState<ProfileData>(defaultProfile)
-    const [originalProfile, setOriginalProfile] = useState<ProfileData>(defaultProfile)
-
-    const [theme, setTheme] = useState<ThemeMode>(() =>
-        readStorage('xlibris-theme', 'light'),
-    )
-
-    const [palette, setPalette] = useState<Palette>(() =>
-        readStorage('xlibris-palette', 'latte'),
-    )
+    const [originalProfile, setOriginalProfile] =
+        useState<ProfileData>(defaultProfile)
 
     const [profileId, setProfileId] = useState('')
     const [isEditing, setIsEditing] = useState(false)
@@ -82,16 +77,6 @@ export function ProfilePage({ accessToken, onUnauthorized }: ProfilePageProps) {
     const [saved, setSaved] = useState(false)
     const [error, setError] = useState('')
     const [photoError, setPhotoError] = useState(false)
-
-    // Тема та палітра залишаються в localStorage.
-    // Персональні дані там більше не зберігаємо.
-    useEffect(() => {
-        localStorage.setItem('xlibris-theme', JSON.stringify(theme))
-    }, [theme])
-
-    useEffect(() => {
-        localStorage.setItem('xlibris-palette', JSON.stringify(palette))
-    }, [palette])
 
     // Завантажуємо профіль саме авторизованого користувача.
     useEffect(() => {
@@ -252,11 +237,7 @@ export function ProfilePage({ accessToken, onUnauthorized }: ProfilePageProps) {
         .join('') || 'U'
 
     return (
-        <div
-            className="profile-page"
-            data-theme={theme}
-            data-palette={palette}
-        >
+        <div className="profile-page">
             <div className="profile-content">
                 <header className="profile-header">
                     <div>
@@ -487,7 +468,7 @@ export function ProfilePage({ accessToken, onUnauthorized }: ProfilePageProps) {
                                     <button
                                         type="button"
                                         className={theme === 'light' ? 'selected' : ''}
-                                        onClick={() => setTheme('light')}
+                                        onClick={() => onThemeChange('light')}
                                         aria-pressed={theme === 'light'}
                                     >
                                         <span>☀</span>
@@ -497,7 +478,7 @@ export function ProfilePage({ accessToken, onUnauthorized }: ProfilePageProps) {
                                     <button
                                         type="button"
                                         className={theme === 'dark' ? 'selected' : ''}
-                                        onClick={() => setTheme('dark')}
+                                        onClick={() => onThemeChange('dark')}
                                         aria-pressed={theme === 'dark'}
                                     >
                                         <span>☾</span>
@@ -522,7 +503,7 @@ export function ProfilePage({ accessToken, onUnauthorized }: ProfilePageProps) {
                                             className={`profile-palette-option ${
                                                 palette === item.id ? 'selected' : ''
                                             }`}
-                                            onClick={() => setPalette(item.id)}
+                                            onClick={() => onPaletteChange(item.id)}
                                             aria-pressed={palette === item.id}
                                         >
                                             <span className="palette-swatches">

@@ -1,16 +1,16 @@
 
 .profile-page {
-    --profile-bg: #f7f2e9;
-    --profile-card: #fffdf9;
-    --profile-text: #382e27;
-    --profile-muted: #8a796b;
-    --profile-border: #e9dfd1;
-    --profile-accent: #76543c;
-    --profile-accent-hover: #5d402e;
-    --profile-soft: #f1e8dc;
-    --profile-input: #faf7f1;
-    --profile-success-bg: #edf3e8;
-    --profile-success: #536c43;
+    --profile-bg: var(--page-bg);
+    --profile-card: var(--card-bg);
+    --profile-text: var(--text);
+    --profile-muted: var(--muted);
+    --profile-border: var(--border);
+    --profile-accent: var(--accent);
+    --profile-accent-hover: var(--accent-hover);
+    --profile-soft: var(--soft-bg);
+    --profile-input: var(--input-bg);
+    --profile-success-bg: var(--success-bg);
+    --profile-success: var(--available);
 
     min-height: 100vh;
     padding: 42px;
@@ -20,37 +20,9 @@
     transition: background 0.25s ease, color 0.25s ease;
 }
 
-.profile-page[data-theme="dark"] {
-    --profile-bg: #211e1b;
-    --profile-card: #2d2824;
-    --profile-text: #f2e9dd;
-    --profile-muted: #b4a393;
-    --profile-border: #484039;
-    --profile-soft: #40372f;
-    --profile-input: #37312c;
-    --profile-success-bg: #334333;
-    --profile-success: #c2d4aa;
-}
-
-.profile-page[data-palette="latte"] {
-    --profile-accent: #76543c;
-    --profile-accent-hover: #5d402e;
-}
-
-.profile-page[data-palette="sage"] {
-    --profile-accent: #526b55;
-    --profile-accent-hover: #3d5340;
-}
-
-.profile-page[data-palette="rose"] {
-    --profile-accent: #8e5965;
-    --profile-accent-hover: #75444f;
-}
-
-.profile-page[data-palette="espresso"] {
-    --profile-accent: #62483a;
-    --profile-accent-hover: #473328;
-}
+/* =========================================
+   PROFILE CONTENT
+   ========================================= */
 
 .profile-content {
     width: 100%;
@@ -97,6 +69,10 @@
     color: var(--profile-accent);
     font-size: 27px;
 }
+
+/* =========================================
+   PROFILE HERO
+   ========================================= */
 
 .profile-hero {
     display: flex;
@@ -162,6 +138,10 @@
     font-size: 17px;
 }
 
+/* =========================================
+   BUTTONS
+   ========================================= */
+
 .profile-edit-button,
 .profile-primary-button {
     display: inline-flex;
@@ -180,15 +160,43 @@
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.profile-edit-button:hover,
-.profile-primary-button:hover {
+.profile-edit-button:hover:not(:disabled),
+.profile-primary-button:hover:not(:disabled) {
     background: var(--profile-accent-hover);
     transform: translateY(-1px);
+}
+
+.profile-edit-button:disabled,
+.profile-primary-button:disabled,
+.profile-secondary-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .profile-edit-button span {
     font-size: 17px;
 }
+
+.profile-secondary-button {
+    min-height: 43px;
+    padding: 0 18px;
+    border: 1px solid var(--profile-border);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--profile-text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.profile-secondary-button:hover:not(:disabled) {
+    background: var(--profile-soft);
+}
+
+/* =========================================
+   NOTIFICATIONS
+   ========================================= */
 
 .profile-success {
     display: flex;
@@ -206,6 +214,10 @@
 .profile-success span {
     font-size: 17px;
 }
+
+/* =========================================
+   MAIN PROFILE LAYOUT
+   ========================================= */
 
 .profile-layout {
     display: grid;
@@ -248,6 +260,10 @@
     color: var(--profile-accent);
     font-size: 21px;
 }
+
+/* =========================================
+   PROFILE FORM
+   ========================================= */
 
 .profile-fields {
     display: grid;
@@ -336,21 +352,9 @@
     border-top: 1px solid var(--profile-border);
 }
 
-.profile-secondary-button {
-    min-height: 43px;
-    padding: 0 18px;
-    border: 1px solid var(--profile-border);
-    border-radius: 10px;
-    background: transparent;
-    color: var(--profile-text);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.profile-secondary-button:hover {
-    background: var(--profile-soft);
-}
+/* =========================================
+   APPEARANCE SETTINGS
+   ========================================= */
 
 .profile-side-column {
     display: grid;
@@ -385,6 +389,10 @@
     font-size: 11px;
 }
 
+/* =========================================
+   LIGHT / DARK SWITCH
+   ========================================= */
+
 .profile-theme-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -407,6 +415,11 @@
     color: var(--profile-muted);
     font-size: 12px;
     cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-theme-switch button:hover {
+    background: var(--profile-soft);
 }
 
 .profile-theme-switch button.selected {
@@ -420,6 +433,10 @@
 .profile-theme-switch button span {
     font-size: 17px;
 }
+
+/* =========================================
+   COLOR PALETTES
+   ========================================= */
 
 .profile-palettes {
     display: grid;
@@ -474,6 +491,10 @@
     font-size: 16px;
     font-weight: 700;
 }
+
+/* =========================================
+   THEME PREVIEW
+   ========================================= */
 
 .profile-preview {
     margin-top: 24px;
@@ -558,9 +579,9 @@
 .preview-books span {
     width: 25px;
     height: 37px;
+    border: 1px solid var(--profile-border);
     border-radius: 3px;
     background: var(--profile-soft);
-    border: 1px solid var(--profile-border);
 }
 
 .preview-books span:first-child {
@@ -573,6 +594,10 @@
     border-radius: 4px;
     background: var(--profile-border);
 }
+
+/* =========================================
+   SECURITY
+   ========================================= */
 
 .security-card .profile-section-heading {
     margin-bottom: 17px;
@@ -607,6 +632,10 @@
     line-height: 1.6;
 }
 
+/* =========================================
+   FOOTER
+   ========================================= */
+
 .profile-footer {
     display: flex;
     justify-content: space-between;
@@ -624,6 +653,10 @@
     font-size: 15px;
     font-weight: 700;
 }
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
 
 @media (max-width: 950px) {
     .profile-page {
@@ -693,7 +726,8 @@
     .profile-primary-button,
     .profile-field input,
     .profile-field textarea,
-    .profile-palette-option {
+    .profile-palette-option,
+    .profile-theme-switch button {
         transition: none;
     }
 }
