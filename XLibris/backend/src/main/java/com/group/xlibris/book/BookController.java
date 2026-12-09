@@ -1,5 +1,6 @@
 package com.group.xlibris.book;
 
+import com.group.xlibris.book.dto.BookCardView;
 import com.group.xlibris.book.dto.BookRequest;
 import com.group.xlibris.book.dto.BookResponse;
 import com.group.xlibris.common.OnCreate;
@@ -98,5 +99,11 @@ public class BookController {
     public ResponseEntity<Void> deleteBook(@PathVariable UUID id) {
         bookService.deleteBook(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/cards")
+    @Operation(summary = "Get all books with genre, author and owner names")
+    public ResponseEntity<List<BookCardView>> getAllBookCards() {
+        return ResponseEntity.ok(bookService.getAllBookCards());
     }
 }

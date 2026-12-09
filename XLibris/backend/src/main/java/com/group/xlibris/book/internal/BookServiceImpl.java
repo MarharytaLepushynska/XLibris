@@ -314,7 +314,8 @@ public class BookServiceImpl implements BookService {
                         ? null
                         : book.getAuthor().getName(),
                 book.getOwner().getName(),
-                book.getStatus()
+                book.getStatus(),
+                book.getOwner().getId()
         );
     }
 }

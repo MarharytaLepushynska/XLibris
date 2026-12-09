@@ -11,6 +11,7 @@ public record BookCardView(
         String genreName,
         String authorName,
         String ownerName,
-        BookStatus status
+        BookStatus status,
+        UUID ownerId
 ) {
 }
