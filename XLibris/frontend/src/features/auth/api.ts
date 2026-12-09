@@ -44,3 +44,18 @@ export function hasRole(accessToken: string, role: Role): boolean {
     return false
   }
 }
+
+export type RegistrationRequest = {
+  name: string
+  city: string
+  email: string
+  phone: string
+  password: string
+}
+
+export function register(body: RegistrationRequest) {
+  return requestJson<{ id: string }>('/api/users', {
+    method: 'POST',
+    body,
+  })
+}

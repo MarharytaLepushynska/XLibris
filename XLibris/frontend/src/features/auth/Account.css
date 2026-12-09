@@ -64,3 +64,27 @@
   margin-top: 8px;
   box-shadow: 0 4px 12px rgb(112 59 67 / 25%);
 }
+
+.auth-switch {
+  display: block;
+  margin: 16px auto 0;
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-switch:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.registration-success {
+  border: 1px solid var(--available);
+  background: #e5e9d0;
+  color: #495325;
+}
