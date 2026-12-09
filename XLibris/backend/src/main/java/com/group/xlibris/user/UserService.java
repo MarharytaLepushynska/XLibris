@@ -1,12 +1,9 @@
 package com.group.xlibris.user;
 
-import com.group.xlibris.user.dto.AccountStatusResponse;
-import com.group.xlibris.user.dto.ModerationUserResponse;
+import com.group.xlibris.user.dto.*;
 import com.group.xlibris.user.internal.CreateUserCommand;
 import com.group.xlibris.user.internal.UpdateUserCommand;
 import com.group.xlibris.user.internal.UserUpdateAdminCommand;
-import com.group.xlibris.user.dto.UserContactInfo;
-import com.group.xlibris.user.dto.UserResponse;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,4 +26,5 @@ public interface UserService {
             AccountStatus status
     );
     List<ModerationUserResponse> getUsersForModeration(int page, int size);
+    MyProfileResponse getMyProfile(String email);
 }

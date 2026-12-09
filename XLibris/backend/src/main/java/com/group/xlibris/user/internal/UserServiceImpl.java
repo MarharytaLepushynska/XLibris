@@ -3,10 +3,7 @@ package com.group.xlibris.user.internal;
 import com.group.xlibris.common.IdMismatch;
 import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.user.*;
-import com.group.xlibris.user.dto.AccountStatusResponse;
-import com.group.xlibris.user.dto.ModerationUserResponse;
-import com.group.xlibris.user.dto.UserContactInfo;
-import com.group.xlibris.user.dto.UserResponse;
+import com.group.xlibris.user.dto.*;
 import com.group.xlibris.common.AccessDeniedException;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.PageRequest;
@@ -200,5 +197,13 @@ public class UserServiceImpl implements UserService {
     @Override
     public User getEntityById(UUID id) {
         return findUserOrThrow(id);
+    }
+
+    @Override
+    public MyProfileResponse getMyProfile(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        return MyProfileResponse.from(user);
     }
 }

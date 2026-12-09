@@ -156,4 +156,18 @@ public class UserController {
         UUID id = userService.getUserByEmail(principal.getUsername());
         return ResponseEntity.ok(new CurrentUserResponse(id, principal.getUsername()));
     }
+
+    @GetMapping("/me/profile")
+    @Operation(
+            summary = "Get current user profile",
+            description = "Retrieves the full profile of the authenticated user"
+    )
+    public ResponseEntity<MyProfileResponse> getMyProfile(
+            @AuthenticationPrincipal UserDetails principal
+    ) {
+        UUID userId = userService.getUserByEmail(principal.getUsername());
+        User user = userService.getEntityById(userId);
+
+        return ResponseEntity.ok(MyProfileResponse.from(user));
+    }
 }
