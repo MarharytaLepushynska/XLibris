@@ -9,6 +9,7 @@ type CatalogProps = {
     onLogout: () => void
     onUnauthorized: () => void
     onUsers: () => void
+    onRequests: () => void
 }
 
 const statusLabels: Record<Book['status'], string> = {
@@ -50,7 +51,7 @@ function CatalogSection({title, books, emptyText}: { title: string; books: Book[
     )
 }
 
-export function Catalog({accessToken, onLogout, onUnauthorized, onUsers}: CatalogProps) {
+export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onRequests}: CatalogProps) {
     const [books, setBooks] = useState<Book[] | null>(null)
     const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null)
     const [loadFailed, setLoadFailed] = useState(false)
@@ -97,9 +98,14 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers}: Catalo
                 <span className="catalog-logo">XLibris</span>
 
                 <nav className="users-nav" aria-label="Розділи">
-          <span className="catalog-nav-current" aria-current="page">
-            Каталог
-          </span>
+                    <span className="catalog-nav-current" aria-current="page">
+                        Каталог
+                    </span>
+                    {canCreate && (
+                        <button className="requests-nav-button" type="button" onClick={onRequests}>
+                            Запити
+                        </button>
+                    )}
 
                     {canViewUsers && (
                         <button className="users-nav-link" type="button" onClick={onUsers}>

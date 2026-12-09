@@ -1,0 +1,174 @@
+.requests-nav-button {
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.requests-nav-button:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.requests-tabs {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.requests-tabs button {
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.requests-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.requests-tabs span,
+.request-status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--badge-bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.requests-tabs span {
+  margin-left: 4px;
+}
+
+.requests-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.request-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--divider);
+  border-radius: 20px;
+  background: var(--card-bg);
+  box-shadow: 0 4px 14px rgb(118 84 60 / 6%);
+  overflow-wrap: anywhere;
+}
+
+.request-person {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.request-avatar {
+  display: grid;
+  height: 54px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--card-bg);
+  font: 700 20px var(--font-heading);
+}
+
+.request-person strong,
+.request-book h2 {
+  font: 700 18px var(--font-heading);
+}
+
+.request-card p,
+.request-person time {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.request-book {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.request-book h2 {
+  margin: 0;
+}
+
+.request-status[data-status="APPROVED"],
+.request-status[data-status="FULFILLED"] {
+  background: #e5e9d0;
+  color: #495325;
+}
+
+.request-status[data-status="REJECTED"],
+.request-status[data-status="CANCELLED"] {
+  background: #ecd9df;
+  color: var(--accent);
+}
+
+.request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.request-actions > button {
+  flex: 1 1 145px;
+  padding: 10px 12px;
+}
+
+.request-secondary {
+  border: 1px solid #d4a8af;
+  border-radius: var(--control-radius);
+  background: #f4e5e8;
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.request-secondary:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.request-card .request-processed {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.request-toast {
+  cursor: pointer;
+  text-align: left;
+}
+
+@media (max-width: 1050px) {
+  .requests-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .request-person {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+
+  .request-person time {
+    grid-column: 2;
+  }
+}

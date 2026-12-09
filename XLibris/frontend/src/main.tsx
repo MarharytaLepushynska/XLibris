@@ -5,11 +5,12 @@ import { hasRole, type Session } from './features/auth/api'
 import { Catalog } from './features/books/Catalog'
 import './styles.css'
 import { UsersPage } from './features/users/UserPage'
+import { RequestsPage } from './features/requests/RequestsPage'
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [sessionNotice, setSessionNotice] = useState('')
-  const [screen, setScreen] = useState<'catalog' | 'users'>('catalog')
+  const [screen, setScreen] = useState<'catalog' | 'users' | 'requests'>('catalog')
 
   function logOut() {
   setScreen('catalog')
@@ -20,6 +21,7 @@ function App() {
   const endExpiredSession = useCallback(() => {
     setSessionNotice('Сесія завершилася. Увійдіть знову.')
     setSession(null)
+    setScreen('catalog')
   }, [])
 
   useEffect(() => {
@@ -35,15 +37,26 @@ function App() {
 
   const canOpenUsers = hasRole(session.accessToken, 'ADMIN') || hasRole(session.accessToken, 'MODERATOR')
   if (screen === 'users' && canOpenUsers) {
-  return (
-    <UsersPage
-      accessToken={session.accessToken}
-      onCatalog={() => setScreen('catalog')}
-      onLogout={logOut}
-      onUnauthorized={endExpiredSession}
-    />
-  )
-}
+    return (
+      <UsersPage
+        accessToken={session.accessToken}
+        onCatalog={() => setScreen('catalog')}
+        onLogout={logOut}
+        onUnauthorized={endExpiredSession}
+      />
+    )
+  }
+
+  if (screen === 'requests' && hasRole(session.accessToken, 'USER')) {
+    return (
+      <RequestsPage
+        accessToken={session.accessToken}
+        onCatalog={() => setScreen('catalog')}
+        onLogout={logOut}
+        onUnauthorized={endExpiredSession}
+      />
+    )
+  } 
 
 return (
   <Catalog
@@ -51,6 +64,7 @@ return (
     onUsers={() => setScreen('users')}
     onLogout={logOut}
     onUnauthorized={endExpiredSession}
+    onRequests={() => setScreen('requests')}
   />
 )
 }
