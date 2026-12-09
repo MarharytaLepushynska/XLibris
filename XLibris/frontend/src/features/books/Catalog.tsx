@@ -21,22 +21,36 @@ const statusLabels: Record<Book['status'], string> = {
 function BookCard({book}: { book: Book }) {
     return (
         <article className="book-card">
-            <div className="catalog-book-cover" aria-hidden="true">
-                <span>{book.title}</span>
+            <div className="book-card-top">
+
+                <div className="catalog-book-cover" aria-hidden="true">
+                    <span>{book.title}</span>
+                </div>
+
+                <div className="book-summary">
+                    <h3 className="book-title">{book.title}</h3>
+
+                    <p className={`catalog-book-status status-${book.status.toLowerCase()}`}>
+                        <span className="status-dot" aria-hidden="true"/>
+                        {statusLabels[book.status]}
+                    </p>
+
+                    <p className="catalog-book-description">
+                        {book.description?.trim() || 'Опис відсутній.'}
+                    </p>
+                </div>
             </div>
 
-            <div className="book-summary">
-                <h3 className="book-title">{book.title}</h3>
-
-                <p className={`catalog-book-status status-${book.status.toLowerCase()}`}>
-                    <span className="status-dot" aria-hidden="true"/>
-                    {statusLabels[book.status]}
-                </p>
-
-                <p className="catalog-book-description">
-                    {book.description?.trim() || 'Опис відсутній.'}
-                </p>
-            </div>
+            <dl className="book-details">
+                <div>
+                    <dt>Жанр</dt>
+                    <dd><span className="genre-badge">{book.genreName ?? 'Не вказано'}</span></dd>
+                </div>
+                <div>
+                    <dt>Автор</dt>
+                    <dd>{book.authorName ?? 'Не вказано'}</dd>
+                </div>
+            </dl>
         </article>
     )
 }
