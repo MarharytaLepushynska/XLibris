@@ -151,30 +151,6 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
 
     return (
         <div className="catalog-layout">
-            <aside className="catalog-sidebar" aria-label="Навігація">
-                <span className="catalog-logo">XLibris</span>
-
-                <nav className="users-nav" aria-label="Розділи">
-                    <span className="catalog-nav-current" aria-current="page">
-                        Каталог
-                    </span>
-                    {canCreate && (
-                        <button className="requests-nav-button" type="button" onClick={onRequests}>
-                            Запити
-                        </button>
-                    )}
-
-                    {canViewUsers && (
-                        <button className="users-nav-link" type="button" onClick={onUsers}>
-                            Користувачі
-                        </button>
-                    )}
-                </nav>
-
-                <button className="catalog-logout" type="button" onClick={onLogout}>
-                    Вийти
-                </button>
-            </aside>
 
             <main className="catalog-main">
                 <header className="catalog-heading">
