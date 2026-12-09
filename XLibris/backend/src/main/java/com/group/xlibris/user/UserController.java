@@ -148,4 +148,12 @@ public class UserController {
     ) {
         return ResponseEntity.ok(userService.getUsersForModeration(page, size));
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser(
+            @AuthenticationPrincipal UserDetails principal) {
+
+        UUID id = userService.getUserByEmail(principal.getUsername());
+        return ResponseEntity.ok(new CurrentUserResponse(id, principal.getUsername()));
+    }
 }
