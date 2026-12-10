@@ -165,4 +165,24 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    public void recordLoanAsOwner() {
+        successfulOwnerLoans++;
+    }
+
+    public void recordLoanAsBorrower() {
+        successfulBorrowerLoans++;
+    }
+
+    public void recordOverdueReturn() {
+        overdueReturnsCount++;
+    }
+
+    public void updateOwnerRating(Double rating) {
+        ownerRating = rating;
+    }
+
+    public void updateBorrowerRating(Double rating) {
+        borrowerRating = rating;
+    }
 }
