@@ -6,6 +6,8 @@ import com.group.xlibris.book.BookService;
 import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.loan.LoanCreatedEvent;
 import com.group.xlibris.loan.LoanReturnedEvent;
+import com.group.xlibris.common.AccessDeniedException;
+import com.group.xlibris.loan.dto.LoanCardView;
 import com.group.xlibris.loan.LoanService;
 import com.group.xlibris.loan.dto.LoanResponse;
 import com.group.xlibris.loan.LoanStatus;
@@ -66,6 +68,16 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    public List<LoanCardView> getMyLoans(UUID userId) {
+
+        log.debug("Fetching loans of user with id={}", userId);
+
+        return loanRepository.findAllByParticipant(userId).stream()
+                .map(loan -> LoanCardView.from(loan, userId))
+                .toList();
+    }
+
+    @Override
     @AuditAction("LOAN_CREATE")
     public LoanResponse createLoan(CreateLoanCommand command) {
         Book bookProxy = bookService.getBookReferenceById(command.bookId());
@@ -92,9 +104,14 @@ public class LoanServiceImpl implements LoanService {
 
     @Override
     @AuditAction("LOAN_RETURN")
-    public LoanResponse returnLoan(UUID id) {
+    public LoanResponse returnLoan(UUID id, UUID currentUserId) {
         Loan loan = loanRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Loan (id = " + id + ") was not found"));
+
+        if (!loan.getOwner().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("Only the book owner can confirm the return");
+        }
+
         loan.assignToReturned();
 
         Loan saved = loanRepository.save(loan);

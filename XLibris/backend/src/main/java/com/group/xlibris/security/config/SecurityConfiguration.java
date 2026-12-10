@@ -127,6 +127,17 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/api/book-requests/*")
                         .hasRole("USER")
 
+                        .requestMatchers(HttpMethod.GET, "/api/loans/mine")
+                        .hasRole("USER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/loans/*/return")
+                        .hasRole("USER")
+                        .requestMatchers(HttpMethod.GET, "/api/loans", "/api/loans/overdue")
+                        .hasAnyRole("MODERATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/loans")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/loans/*")
+                        .hasRole("ADMIN")
+
                         .anyRequest().authenticated())
 
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

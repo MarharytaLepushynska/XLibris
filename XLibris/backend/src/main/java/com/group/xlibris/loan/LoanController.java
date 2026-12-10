@@ -3,6 +3,9 @@ package com.group.xlibris.loan;
 import com.group.xlibris.audit.AuditRequest;
 import com.group.xlibris.loan.dto.LoanRequest;
 import com.group.xlibris.loan.dto.LoanResponse;
+import com.group.xlibris.loan.dto.LoanCardView;
+import com.group.xlibris.user.UserService;
+import org.springframework.security.core.Authentication;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -21,9 +24,12 @@ import java.util.UUID;
 @Tag(name = "Book loans", description = "Endpoints for managing book loans")
 public class LoanController {
     private final LoanService loanService;
+    private final UserService userService;
 
-    public LoanController(LoanService loanService) {
+    public LoanController(LoanService loanService, UserService userService)
+    {
         this.loanService = loanService;
+        this.userService = userService;
     }
 
     @GetMapping("/{id}")
@@ -35,6 +41,16 @@ public class LoanController {
     public ResponseEntity<LoanResponse> getById(@PathVariable("id") UUID id) {
         LoanResponse response = loanService.getLoanById(id);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/mine")
+    @Operation(summary = "Get my loans", description = "Retrieves loans where the current user is the owner or the renter")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "List of loans successfully retrieved")
+    })
+    public ResponseEntity<List<LoanCardView>> getMine(Authentication authentication) {
+        UUID currentUserId = userService.getUserByEmail(authentication.getName());
+        return ResponseEntity.ok(loanService.getMyLoans(currentUserId));
     }
 
     @GetMapping
@@ -83,12 +99,15 @@ public class LoanController {
     @Operation(summary = "Return a loaned book", description = "Marks an active book loan as returned and updates its status")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Book successfully marked as returned"),
+            @ApiResponse(responseCode = "403", description = "Current user is not the owner of the book"),
             @ApiResponse(responseCode = "404", description = "Book loan not found"),
             @ApiResponse(responseCode = "422", description = "Invalid loan state, loan was already returned")
     })
     @AuditRequest("LOAN_RETURN")
-    public ResponseEntity<LoanResponse> assignToReturned(@PathVariable("id") UUID id) {
-        LoanResponse response = loanService.returnLoan(id);
+    public ResponseEntity<LoanResponse> assignToReturned(@PathVariable("id") UUID id,
+                                                         Authentication authentication) {
+        UUID currentUserId = userService.getUserByEmail(authentication.getName());
+        LoanResponse response = loanService.returnLoan(id, currentUserId);
         return ResponseEntity.ok(response);
     }
 
