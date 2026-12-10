@@ -78,7 +78,6 @@ export function ProfilePage({
     const [error, setError] = useState('')
     const [photoError, setPhotoError] = useState(false)
 
-    // Завантажуємо профіль саме авторизованого користувача.
     useEffect(() => {
         let active = true
         const controller = new AbortController()

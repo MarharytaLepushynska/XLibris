@@ -1,12 +1,16 @@
-
-import { useCallback, useEffect, useState } from 'react'
-import { createRoot } from 'react-dom/client'
-import { Account } from './features/auth/Account'
-import { hasRole, type Session } from './features/auth/api'
-import { Catalog } from './features/books/Catalog'
-import { ProfilePage } from './features/profile/ProfilePage'
-import { UsersPage } from './features/users/UserPage'
-import { AppLayout } from './features/components/AppLayout'
+import {useCallback, useEffect, useRef, useState} from 'react'
+import {createRoot} from 'react-dom/client'
+import {Account} from './features/auth/Account'
+import {hasRole, type Session} from './features/auth/api'
+import {Catalog} from './features/books/Catalog'
+import {ProfilePage} from './features/profile/ProfilePage'
+import {UsersPage} from './features/users/UserPage'
+import {AppLayout} from './features/components/AppLayout'
+import {ApiError} from './api/client'
+import {
+    getMyProfile,
+    updateMyPreferences,
+} from './features/profile/api'
 import './styles.css'
 
 type Screen = 'catalog' | 'profile' | 'users'
@@ -14,22 +18,11 @@ type ThemeMode = 'light' | 'dark'
 type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
 
 const SESSION_KEY = 'xlibris-session'
-const THEME_KEY = 'xlibris-theme'
-const PALETTE_KEY = 'xlibris-palette'
 
 type StoredSession = {
     accessToken: string
     tokenType: 'Bearer'
     expiresAt: number
-}
-
-function readStorage<T>(key: string, fallback: T): T {
-    try {
-        const stored = localStorage.getItem(key)
-        return stored ? (JSON.parse(stored) as T) : fallback
-    } catch {
-        return fallback
-    }
 }
 
 function loadSession(): Session | null {
@@ -81,34 +74,139 @@ function App() {
     const [sessionNotice, setSessionNotice] = useState('')
     const [screen, setScreen] = useState<Screen>('catalog')
 
-    const [theme, setTheme] = useState<ThemeMode>(() =>
-        readStorage<ThemeMode>(THEME_KEY, 'light'),
-    )
+    const [theme, setTheme] = useState<ThemeMode>('light')
+    const [palette, setPalette] = useState<Palette>('latte')
 
-    const [palette, setPalette] = useState<Palette>(() =>
-        readStorage<Palette>(PALETTE_KEY, 'latte'),
-    )
+    const [preferencesLoading, setPreferencesLoading] = useState(true)
+    const [preferencesError, setPreferencesError] = useState('')
 
-    useEffect(() => {
-        localStorage.setItem(THEME_KEY, JSON.stringify(theme))
-    }, [theme])
-
-    useEffect(() => {
-        localStorage.setItem(PALETTE_KEY, JSON.stringify(palette))
-    }, [palette])
-
-    function logOut() {
-        clearSession()
-        setScreen('catalog')
-        setSessionNotice('')
-        setSession(null)
-    }
+    const preferencesQueue = useRef<Promise<void>>(Promise.resolve())
+    const latestRequestId = useRef(0)
+    const lastQueuedPreferences = useRef('')
 
     const endExpiredSession = useCallback(() => {
         clearSession()
         setSessionNotice('Сесія завершилася. Увійдіть знову.')
         setSession(null)
     }, [])
+
+    function logOut() {
+        clearSession()
+        setScreen('catalog')
+        setSessionNotice('')
+        setSession(null)
+        setTheme('light')
+        setPalette('latte')
+        setPreferencesLoading(true)
+        setPreferencesError('')
+        lastQueuedPreferences.current = ''
+    }
+
+    useEffect(() => {
+        if (!session) {
+            setPreferencesLoading(false)
+            return
+        }
+
+        let active = true
+        const controller = new AbortController()
+        const accessToken = session.accessToken
+
+        setPreferencesLoading(true)
+        setPreferencesError('')
+        lastQueuedPreferences.current = ''
+
+        async function loadPreferences() {
+            try {
+                const profile = await getMyProfile(
+                    accessToken,
+                    controller.signal,
+                )
+                if (!active) return
+
+                const loadedTheme: ThemeMode =
+                    profile.themeMode === 'DARK' ? 'dark' : 'light'
+
+                const loadedPalette: Palette =
+                    profile.colorPalette === 'SAGE' ? 'sage'
+                        : profile.colorPalette === 'ROSE' ? 'rose'
+                            : profile.colorPalette === 'ESPRESSO' ? 'espresso'
+                                : 'latte'
+
+                lastQueuedPreferences.current =
+                    `${loadedTheme}:${loadedPalette}`
+
+                setTheme(loadedTheme)
+                setPalette(loadedPalette)
+                setPreferencesLoading(false)
+            } catch (error) {
+                if (!active || controller.signal.aborted) return
+
+                if (error instanceof ApiError && error.status === 401) {
+                    endExpiredSession()
+                    return
+                }
+
+                console.error('Failed to load user preferences:', error)
+
+                setPreferencesError(
+                    'Не вдалося завантажити налаштування. Показано стандартну тему.',
+                )
+                setPreferencesLoading(false)
+            }
+        }
+
+        void loadPreferences()
+
+        return () => {
+            active = false
+            controller.abort()
+        }
+    }, [session?.accessToken, endExpiredSession])
+
+    useEffect(() => {
+        if (!session || preferencesLoading || preferencesError) return
+
+        const preferencesKey = `${theme}:${palette}`
+
+        if (preferencesKey === lastQueuedPreferences.current) return
+
+        lastQueuedPreferences.current = preferencesKey
+        const requestId = ++latestRequestId.current
+
+        preferencesQueue.current = preferencesQueue.current
+            .catch(() => {
+            })
+            .then(async () => {
+                await updateMyPreferences(
+                    {
+                        themeMode: theme.toUpperCase() as 'LIGHT' | 'DARK',
+                        colorPalette: palette.toUpperCase() as
+                            'LATTE' | 'SAGE' | 'ROSE' | 'ESPRESSO',
+                    },
+                    session.accessToken,
+                )
+
+                if (requestId === latestRequestId.current) {
+                    setPreferencesError('')
+                }
+            })
+            .catch(error => {
+                console.error('Failed to save preferences:', error)
+
+                if (requestId === latestRequestId.current) {
+                    setPreferencesError(
+                        'Не вдалося зберегти налаштування на сервері.',
+                    )
+                }
+            })
+    }, [
+        session?.accessToken,
+        theme,
+        palette,
+        preferencesLoading,
+        preferencesError,
+    ])
 
     useEffect(() => {
         if (!session) return
@@ -134,6 +232,16 @@ function App() {
         )
     }
 
+    if (preferencesLoading) {
+        return (
+            <div className="app-root">
+                <div className="profile-success" role="status">
+                    Завантажуємо ваші налаштування...
+                </div>
+            </div>
+        )
+    }
+
     const canOpenUsers =
         hasRole(session.accessToken, 'ADMIN') ||
         hasRole(session.accessToken, 'MODERATOR')
@@ -149,6 +257,12 @@ function App() {
             data-theme={theme}
             data-palette={palette}
         >
+            {preferencesError && (
+                <div className="profile-success" role="alert">
+                    {preferencesError}
+                </div>
+            )}
+
             <AppLayout
                 accessToken={session.accessToken}
                 activeScreen={activeScreen}
@@ -168,7 +282,8 @@ function App() {
                         onUsers={() => {
                             if (canOpenUsers) setScreen('users')
                         }}
-                        onRequests={() => {}}
+                        onRequests={() => {
+                        }}
                     />
                 )}
 
@@ -200,4 +315,4 @@ if (!root) {
     throw new Error('Missing application root')
 }
 
-createRoot(root).render(<App />)
+createRoot(root).render(<App/>)

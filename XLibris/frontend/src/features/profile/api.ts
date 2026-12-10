@@ -2,6 +2,7 @@
 import { requestJson } from '../../api/client'
 
 
+
 export type CurrentUser = {
     id: string
     email: string
@@ -49,6 +50,8 @@ export type MyProfileResponse = {
     successfulOwnerLoans: number
     successfulBorrowerLoans: number
     overdueReturnsCount: number
+    themeMode: 'LIGHT' | 'DARK'
+    colorPalette: 'LATTE' | 'SAGE' | 'ROSE' | 'ESPRESSO'
 }
 
 
@@ -82,6 +85,22 @@ export function getMyProfile(
     return requestJson<MyProfileResponse>('/api/users/me/profile', {
         accessToken,
         signal,
+    })
+}
+
+export type UserPreferencesRequest = {
+    themeMode: MyProfileResponse['themeMode']
+    colorPalette: MyProfileResponse['colorPalette']
+}
+
+export function updateMyPreferences(
+    preferences: UserPreferencesRequest,
+    accessToken: string,
+): Promise<MyProfileResponse> {
+    return requestJson<MyProfileResponse>('/api/users/me/preferences', {
+        method: 'PATCH',
+        body: preferences,
+        accessToken,
     })
 }
 
