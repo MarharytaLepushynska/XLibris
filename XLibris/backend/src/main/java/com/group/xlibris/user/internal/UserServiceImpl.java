@@ -206,4 +206,27 @@ public class UserServiceImpl implements UserService {
 
         return MyProfileResponse.from(user);
     }
+
+    @Override
+    @Transactional
+    public MyProfileResponse updateMyPreferences(
+            String email,
+            UserPreferencesRequest request
+    ) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        user.updatePreferences(
+                request.themeMode(),
+                request.colorPalette()
+        );
+
+        User updated = userRepository.save(user);
+
+        log.info("Preferences updated for user with id={}", updated.getId());
+
+        return MyProfileResponse.from(updated);
+    }
+
+
 }
