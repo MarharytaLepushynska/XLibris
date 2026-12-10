@@ -184,4 +184,57 @@ class OverdueLoansBatchIntegrationTest {
                 WHERE email IN (?, ?)
                 """, OWNER_EMAIL, RENTER_EMAIL);
     }
+
+    private int countDeadlineReminders() {
+
+        return jdbc.queryForObject("""
+            SELECT COUNT(*)
+            FROM notifications n
+            JOIN users u ON u.id = n.user_id
+            WHERE u.email = ?
+            AND n.type = 'LOAN_DEADLINE_APPROACHING'
+            """, Integer.class, RENTER_EMAIL);
+    }
+
+    @Test
+    void shouldProcessApproachingDeadlinesWithoutDuplicates()
+            throws Exception {
+
+        createLoan("Batch Book 5", 2, false);
+        createLoan("Batch Book 6", 1, false);
+        createLoan("Batch Book 7", 1, true);
+        createLoan("Batch Book 8", 4, false);
+
+        assertThat(countDeadlineReminders()).isZero();
+
+        var firstRun = batchService.runJob();
+
+        assertThat(firstRun.get("status"))
+                .isEqualTo("COMPLETED");
+
+        assertThat(firstRun.get("readCount"))
+                .isEqualTo(4L);
+
+        assertThat(firstRun.get("writeCount"))
+                .isEqualTo(4L);
+
+        assertThat(countReminders()).isEqualTo(2);
+
+        assertThat(countDeadlineReminders()).isEqualTo(2);
+
+        var secondRun = batchService.runJob();
+
+        assertThat(secondRun.get("status"))
+                .isEqualTo("COMPLETED");
+
+        assertThat(secondRun.get("readCount"))
+                .isEqualTo(0L);
+
+        assertThat(secondRun.get("writeCount"))
+                .isEqualTo(0L);
+
+        assertThat(countReminders()).isEqualTo(2);
+
+        assertThat(countDeadlineReminders()).isEqualTo(2);
+    }
 }
