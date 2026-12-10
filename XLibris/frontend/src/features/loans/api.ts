@@ -1,3 +1,4 @@
+
 import {requestJson} from '../../api/client'
 
 export type LoanStatus = 'ACTIVE' | 'OVERDUE' | 'RETURNED'
@@ -8,6 +9,7 @@ export type LoanCard = {
     bookTitle: string
     personId: string
     personName: string
+    personPhotoUrl: string | null
     incoming: boolean
     startDate: string
     expectedReturnDate: string
@@ -17,13 +19,21 @@ export type LoanCard = {
 
 export function getMyLoans(accessToken: string, signal?: AbortSignal) {
     return requestJson<LoanCard[]>('/api/loans/mine', {
-        accessToken, signal,
+        accessToken,
+        signal,
     })
 }
 
 export function returnLoan(accessToken: string, id: string) {
-    return requestJson<{ id: string; status: LoanStatus; actualReturnDate: string | null }>(
+    return requestJson<{
+        id: string
+        status: LoanStatus
+        actualReturnDate: string | null
+    }>(
         `/api/loans/${encodeURIComponent(id)}/return`,
-        {accessToken, method: 'PATCH'},
+        {
+            accessToken,
+            method: 'PATCH',
+        },
     )
 }

@@ -5,7 +5,8 @@ import com.group.xlibris.loan.dto.LoanRequest;
 import com.group.xlibris.loan.dto.LoanResponse;
 import com.group.xlibris.loan.dto.LoanCardView;
 import com.group.xlibris.user.UserService;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -48,8 +49,8 @@ public class LoanController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "List of loans successfully retrieved")
     })
-    public ResponseEntity<List<LoanCardView>> getMine(Authentication authentication) {
-        UUID currentUserId = userService.getUserByEmail(authentication.getName());
+    public ResponseEntity<List<LoanCardView>> getMine(@AuthenticationPrincipal UserDetails principal) {
+        UUID currentUserId = userService.getUserByEmail(principal.getUsername());
         return ResponseEntity.ok(loanService.getMyLoans(currentUserId));
     }
 
@@ -105,8 +106,8 @@ public class LoanController {
     })
     @AuditRequest("LOAN_RETURN")
     public ResponseEntity<LoanResponse> assignToReturned(@PathVariable("id") UUID id,
-                                                         Authentication authentication) {
-        UUID currentUserId = userService.getUserByEmail(authentication.getName());
+                                                         @AuthenticationPrincipal UserDetails principal) {
+        UUID currentUserId = userService.getUserByEmail(principal.getUsername());
         LoanResponse response = loanService.returnLoan(id, currentUserId);
         return ResponseEntity.ok(response);
     }

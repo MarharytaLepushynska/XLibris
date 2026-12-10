@@ -26,7 +26,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.Instant;
 import java.util.UUID;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import org.springframework.security.test.context.support.WithMockUser;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -200,9 +200,9 @@ public class LoanControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "m@gmail.com", roles = "USER")
     void shouldAssignToReturned() throws Exception {
-        mvc.perform(patch("/api/loans/{id}/return", activeLoanId)
-                        .with(user("m@gmail.com").roles("USER")))
+        mvc.perform(patch("/api/loans/{id}/return", activeLoanId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(activeLoanId.toString()))
                 .andExpect(jsonPath("$.status").value("RETURNED"))
@@ -216,16 +216,16 @@ public class LoanControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "i@gmail.com", roles = "USER")
     void shouldReturnForbiddenWhenNotOwnerAssignsToReturned() throws Exception {
-        mvc.perform(patch("/api/loans/{id}/return", activeLoanId)
-                        .with(user("i@gmail.com").roles("USER")))
+        mvc.perform(patch("/api/loans/{id}/return", activeLoanId))
                 .andExpect(status().isForbidden());
     }
 
     @Test
+    @WithMockUser(username = "i@gmail.com", roles = "USER")
     void shouldGetMyLoans() throws Exception {
-        mvc.perform(get("/api/loans/mine")
-                        .with(user("i@gmail.com").roles("USER")))
+        mvc.perform(get("/api/loans/mine"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(activeLoanId.toString()))
@@ -280,14 +280,13 @@ public class LoanControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "m@gmail.com", roles = "USER")
     void shouldReturnConflictWhenAssigningAlreadyReturnedLoan() throws Exception {
-        mvc.perform(patch("/api/loans/{id}/return", activeLoanId)
-                        .with(user("m@gmail.com").roles("USER")))
+        mvc.perform(patch("/api/loans/{id}/return", activeLoanId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("RETURNED"));
 
-        mvc.perform(patch("/api/loans/{id}/return", activeLoanId)
-                        .with(user("m@gmail.com").roles("USER")))
+        mvc.perform(patch("/api/loans/{id}/return", activeLoanId))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.title").value("Invalid loan state"))
                 .andExpect(jsonPath("$.detail").value("Only not returned loans can be returned"));

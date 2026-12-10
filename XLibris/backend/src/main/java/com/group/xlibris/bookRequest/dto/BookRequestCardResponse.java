@@ -1,3 +1,4 @@
+
 package com.group.xlibris.bookRequest.dto;
 
 import com.group.xlibris.common.BookRequestStatus;
@@ -11,6 +12,7 @@ public record BookRequestCardResponse(
         boolean incoming,
         String bookTitle,
         String personName,
+        String personPhotoUrl,
         String personCity,
         Double personRating,
         Integer overdueReturnsCount,

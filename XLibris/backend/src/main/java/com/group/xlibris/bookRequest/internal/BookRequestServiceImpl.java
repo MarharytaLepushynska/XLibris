@@ -330,6 +330,7 @@ public class BookRequestServiceImpl implements BookRequestService {
                             incoming,
                             book.getTitle(),
                             person.getName(),
+                            person.getPhotoURL(),
                             person.getCity(),
                             incoming ? person.getBorrowerRating() : person.getOwnerRating(),
                             incoming ? person.getOverdueReturnsCount() : null,
