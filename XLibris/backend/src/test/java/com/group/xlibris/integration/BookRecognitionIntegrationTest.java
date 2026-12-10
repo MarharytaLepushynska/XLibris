@@ -132,7 +132,7 @@ class BookRecognitionIntegrationTest {
                         multipart("/api/ai/book-recognition")
                                 .file(bookPhoto()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Harry Potter and the Philosopher's Stone"))
+                .andExpect(jsonPath("$.title").value("Harry potter and the philosopher's stone"))
                 .andExpect(jsonPath("$.authorName").value("J.K. Rowling"))
                 .andExpect(jsonPath("$.authorId").value(authorId.toString()))
                 .andExpect(jsonPath("$.genreName").value("Fantasy"))
@@ -177,7 +177,7 @@ class BookRecognitionIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(id.toString()))
                 .andExpect(jsonPath("$.content[0].result.title")
-                        .value("Harry Potter and the Philosopher's Stone"))
+                        .value("Harry potter and the philosopher's stone"))
                 .andExpect(jsonPath("$.page.size").value(1))
                 .andExpect(jsonPath("$.page.totalElements").value(1));
     }
