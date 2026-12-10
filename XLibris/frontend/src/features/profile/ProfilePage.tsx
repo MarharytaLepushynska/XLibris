@@ -369,6 +369,35 @@ export function ProfilePage({
                             <span>⌖</span>
                             {profile.city || 'Місто не вказано'}
                         </div>
+
+                        {initialProfile && (
+                            <dl className="profile-stats" aria-label="Моя статистика">
+                                <div>
+                                    <dt>Рейтинг власника</dt>
+                                    <dd>{initialProfile.ownerRating?.toFixed(1) ?? '—'}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Рейтинг орендаря</dt>
+                                    <dd>{initialProfile.borrowerRating?.toFixed(1) ?? '—'}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Позик як власник</dt>
+                                    <dd>{initialProfile.successfulOwnerLoans}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Позик як орендар</dt>
+                                    <dd>{initialProfile.successfulBorrowerLoans}</dd>
+                                </div>
+
+                                <div>
+                                    <dt>Прострочені повернення</dt>
+                                    <dd>{initialProfile.overdueReturnsCount}</dd>
+                                </div>
+                            </dl>
+                        )}
                     </div>
                 </section>
 
