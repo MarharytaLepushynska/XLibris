@@ -404,13 +404,13 @@ class ReportIntegrationTest {
     }
 
     @Test
-    void moderatorDeletesReport_removesRowFromDatabase() throws Exception {
+    void adminDeletesReport_removesRowFromDatabase() throws Exception {
         UUID reporterId = createUser();
         UUID targetId = createUser();
-        UUID moderatorId = createUser(Role.MODERATOR);
+        UUID adminId = createUser(Role.ADMIN);
         UUID reportId = createPendingReport(reporterId, targetId);
 
-        String token = generateToken(moderatorId);
+        String token = generateToken(adminId);
         assertThat(countReportsByReporter(reporterId)).isEqualTo(1);
 
         mvc.perform(delete("/api/reports/{id}", reportId)
@@ -419,6 +419,20 @@ class ReportIntegrationTest {
 
         entityManager.flush();
         assertThat(countReportsByReporter(reporterId)).isZero();
+    }
+
+    @Test
+    void moderatorCannotDeleteReport_returns403() throws Exception {
+        UUID reporterId = createUser();
+        UUID targetId = createUser();
+        UUID moderatorId = createUser(Role.MODERATOR);
+        UUID reportId = createPendingReport(reporterId, targetId);
+
+        mvc.perform(delete("/api/reports/{id}", reportId)
+                        .header("Authorization", "Bearer " + generateToken(moderatorId)))
+                .andExpect(status().isForbidden());
+
+        assertThat(countReportsByReporter(reporterId)).isEqualTo(1);
     }
 
     @Test
