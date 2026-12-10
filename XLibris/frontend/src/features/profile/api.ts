@@ -1,13 +1,10 @@
 
 import { requestJson } from '../../api/client'
 
-
-
 export type CurrentUser = {
     id: string
     email: string
 }
-
 
 export type UserProfileResponse = {
     id: string
@@ -23,7 +20,6 @@ export type UserProfileResponse = {
     overdueReturnsCount: number
 }
 
-
 export type UpdateUserProfileRequest = {
     id: string
     name: string
@@ -33,7 +29,6 @@ export type UpdateUserProfileRequest = {
     phone: string
     password: null
 }
-
 
 export type MyProfileResponse = {
     id: string
@@ -54,6 +49,15 @@ export type MyProfileResponse = {
     colorPalette: 'LATTE' | 'SAGE' | 'ROSE' | 'ESPRESSO'
 }
 
+export type UserPreferencesRequest = {
+    themeMode: MyProfileResponse['themeMode']
+    colorPalette: MyProfileResponse['colorPalette']
+}
+
+export type ChangePasswordRequest = {
+    currentPassword: string
+    newPassword: string
+}
 
 export function getCurrentUser(
     accessToken: string,
@@ -64,7 +68,6 @@ export function getCurrentUser(
         signal,
     })
 }
-
 
 export function getUserProfile(
     id: string,
@@ -77,7 +80,6 @@ export function getUserProfile(
     })
 }
 
-
 export function getMyProfile(
     accessToken: string,
     signal?: AbortSignal,
@@ -86,11 +88,6 @@ export function getMyProfile(
         accessToken,
         signal,
     })
-}
-
-export type UserPreferencesRequest = {
-    themeMode: MyProfileResponse['themeMode']
-    colorPalette: MyProfileResponse['colorPalette']
 }
 
 export function updateMyPreferences(
@@ -111,6 +108,17 @@ export function updateUserProfile(
     return requestJson<UserProfileResponse>(`/api/users/${profile.id}`, {
         method: 'PUT',
         body: profile,
+        accessToken,
+    })
+}
+
+export function changeMyPassword(
+    request: ChangePasswordRequest,
+    accessToken: string,
+): Promise<void> {
+    return requestJson<void>('/api/users/me/password', {
+        method: 'POST',
+        body: request,
         accessToken,
     })
 }

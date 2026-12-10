@@ -1,3 +1,4 @@
+
 export class ApiError extends Error {
     constructor(readonly status: number, message: string) {
         super(message)
@@ -17,14 +18,34 @@ async function readError(response: Response): Promise<never> {
     const detail = response.status < 500 && typeof problem?.detail === 'string'
         ? problem.detail
         : `Помилка сервера (${response.status}).`
+
     throw new ApiError(response.status, detail)
 }
 
-export async function requestJson<T>(path: `/api/${string}`, options: ApiRequest = {}): Promise<T> {
-    const headers = new Headers({Accept: 'application/json, application/problem+json'})
+// Спільна обробка успішної відповіді
+async function readResponse<T>(response: Response): Promise<T> {
+    if (
+        response.status === 204 ||
+        response.headers.get('content-length') === '0'
+    ) {
+        return undefined as T
+    }
+
+    return await response.json() as T
+}
+
+export async function requestJson<T>(
+    path: `/api/${string}`,
+    options: ApiRequest = {},
+): Promise<T> {
+    const headers = new Headers({
+        Accept: 'application/json, application/problem+json',
+    })
+
     if (options.body !== undefined) {
         headers.set('Content-Type', 'application/json')
     }
+
     if (options.accessToken) {
         headers.set('Authorization', `Bearer ${options.accessToken}`)
     }
@@ -32,7 +53,9 @@ export async function requestJson<T>(path: `/api/${string}`, options: ApiRequest
     const response = await fetch(path, {
         method: options.method ?? 'GET',
         headers,
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body: options.body === undefined
+            ? undefined
+            : JSON.stringify(options.body),
         signal: options.signal,
         credentials: 'omit',
         redirect: 'error',
@@ -42,7 +65,7 @@ export async function requestJson<T>(path: `/api/${string}`, options: ApiRequest
         return readError(response)
     }
 
-    return response.json()
+    return readResponse<T>(response)
 }
 
 type UploadRequest = {
@@ -76,5 +99,5 @@ export async function uploadFile<T>(
         return readError(response)
     }
 
-    return response.json()
+    return readResponse<T>(response)
 }
