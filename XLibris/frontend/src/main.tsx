@@ -8,6 +8,7 @@ import {ProfilePage} from './features/profile/ProfilePage'
 import {UsersPage} from './features/users/UserPage'
 import {NotificationsPage} from './features/notifications/NotificationsPage'
 import {LoansPage} from './features/loans/LoansPage'
+import {FeedbackPage} from './features/feedback/FeedbackPage'
 import {useNotifications} from './features/notifications/useNotifications'
 import {AppLayout} from './features/components/AppLayout'
 import {ApiError} from './api/client'
@@ -18,7 +19,7 @@ import {
 } from './features/profile/api'
 import './styles.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans' | 'feedback'
 type ThemeMode = 'light' | 'dark'
 type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
 type MyProfile = Awaited<ReturnType<typeof getMyProfile>>
@@ -303,6 +304,7 @@ function App() {
                 onNotifications={() => setScreen('notifications')}
                 onLoans={() => setScreen('loans')}
                 unreadCount={notificationsState.unreadCount}
+                onFeedback={() => setScreen('feedback')}
             >
                 {activeScreen === 'catalog' && (
                     <Catalog
@@ -355,6 +357,12 @@ function App() {
                 {activeScreen === 'notifications' && (
                     <NotificationsPage
                         notificationsState={notificationsState}
+                    />
+                )}
+                {activeScreen === 'feedback' && (
+                    <FeedbackPage
+                        accessToken={session.accessToken}
+                        onUnauthorized={endExpiredSession}
                     />
                 )}
             </AppLayout>

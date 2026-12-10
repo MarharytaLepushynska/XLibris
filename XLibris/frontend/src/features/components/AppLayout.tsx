@@ -6,7 +6,7 @@ import { getMyProfile } from '../profile/api'
 import { ApiError } from '../../api/client'
 import './AppLayout.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans' | 'feedback'
 
 type Props = {
     children: ReactNode
@@ -22,6 +22,7 @@ type Props = {
     onNotifications: () => void
     onLoans: () => void
     unreadCount: number
+    onFeedback: () => void
 }
 
 type SidebarProfile = {
@@ -43,6 +44,7 @@ export function AppLayout({
                               onNotifications,
                               onLoans,
                               unreadCount,
+                              onFeedback,
                           }: Props) {
     const [profile, setProfile] = useState<SidebarProfile>({
         name: '',
@@ -269,6 +271,43 @@ export function AppLayout({
         </span>
                             )}
                         </button>
+
+
+                        <button
+                            className={`app-nav-link ${
+                                activeScreen === 'feedback' ? 'active' : ''
+                            }`}
+                            type="button"
+                            onClick={onFeedback}
+                            aria-current={
+                                activeScreen === 'feedback'
+                                    ? 'page'
+                                    : undefined
+                            }
+                        >
+    <span
+        className="app-nav-icon"
+        aria-hidden="true"
+    >
+        <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z" />
+        </svg>
+    </span>
+
+                            Відгуки
+                        </button>
+
+
+
 
                         {canViewUsers && (
                             <button

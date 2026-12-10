@@ -375,4 +375,140 @@ class FeedbackIntegrationTest {
 
         assertThat(count).isZero();
     }
+
+    @Test
+    void pendingFeedback_disappearsAfterSubmission()
+            throws Exception {
+
+        UUID ownerId = createUser();
+        UUID renterId = createUser();
+
+        UUID loanId = createReturnedLoan(ownerId, renterId);
+
+        String ownerToken = generateToken(ownerId);
+        String renterToken = generateToken(renterId);
+
+        mvc.perform(get("/api/feedbacks/pending")
+                        .header("Authorization",
+                                "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].loanId")
+                        .value(loanId.toString()))
+                .andExpect(jsonPath("$[0].reviewedUserId")
+                        .value(renterId.toString()));
+
+        mvc.perform(post("/api/feedbacks")
+                        .header("Authorization",
+                                "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(feedbackJson(
+                                loanId,
+                                ownerId,
+                                renterId,
+                                5
+                        )))
+                .andExpect(status().isCreated());
+
+        entityManager.flush();
+
+        mvc.perform(get("/api/feedbacks/pending")
+                        .header("Authorization",
+                                "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+
+        mvc.perform(get("/api/feedbacks/pending")
+                        .header("Authorization",
+                                "Bearer " + renterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].reviewedUserId")
+                        .value(ownerId.toString()));
+    }
+
+    @Test
+    void shouldGetSentAndReceivedFeedbacks()
+            throws Exception {
+
+        UUID ownerId = createUser();
+        UUID renterId = createUser();
+        UUID anotherUserId = createUser();
+
+        UUID loanId = createReturnedLoan(ownerId, renterId);
+
+        String ownerToken = generateToken(ownerId);
+        String renterToken = generateToken(renterId);
+        String anotherToken = generateToken(anotherUserId);
+
+        mvc.perform(post("/api/feedbacks")
+                        .header("Authorization",
+                                "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(feedbackJson(
+                                loanId,
+                                ownerId,
+                                renterId,
+                                5
+                        )))
+                .andExpect(status().isCreated());
+
+        entityManager.flush();
+
+        mvc.perform(get("/api/feedbacks/sent")
+                        .header("Authorization",
+                                "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].rating").value(5));
+
+        mvc.perform(get("/api/feedbacks/received")
+                        .header("Authorization",
+                                "Bearer " + renterToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].reviewerId")
+                        .value(ownerId.toString()));
+
+        mvc.perform(get("/api/feedbacks/received")
+                        .header("Authorization",
+                                "Bearer " + anotherToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void shouldRejectFeedbackOnBehalfOfAnotherUser()
+            throws Exception {
+
+        UUID ownerId = createUser();
+        UUID renterId = createUser();
+        UUID anotherUserId = createUser();
+
+        UUID loanId = createReturnedLoan(ownerId, renterId);
+
+        String token = generateToken(anotherUserId);
+
+        mvc.perform(post("/api/feedbacks")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(feedbackJson(
+                                loanId,
+                                ownerId,
+                                renterId,
+                                5
+                        )))
+                .andExpect(status().isForbidden());
+
+        Long count = jdbc.sql("""
+            SELECT COUNT(*)
+            FROM feedbacks
+            WHERE loan_id = UUID_TO_BIN(:loanId)
+            """)
+                .param("loanId", loanId.toString())
+                .query(Long.class)
+                .single();
+
+        assertThat(count).isZero();
+    }
 }

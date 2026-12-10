@@ -13,10 +13,15 @@ import com.group.xlibris.loan.LoanStatus;
 import com.group.xlibris.loan.internal.Loan;
 import com.group.xlibris.user.User;
 import com.group.xlibris.user.UserService;
+import com.group.xlibris.feedback.dto.PendingFeedbackResponse;
+import com.group.xlibris.loan.dto.LoanResponse;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Comparator;
+import java.util.stream.Stream;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -135,6 +140,48 @@ public class FeedbackServiceImpl implements FeedbackService {
                         reviewedUserId == null
                         || feedback.getReviewedUser().getId().equals(reviewedUserId))
                 .map(FeedbackResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PendingFeedbackResponse> getPendingFeedbacks(UUID userId) {
+
+        List<LoanResponse> ownerLoans = loanService.getAllLoans(
+                userId,
+                null,
+                LoanStatus.RETURNED
+        );
+
+        List<LoanResponse> renterLoans = loanService.getAllLoans(
+                null,
+                userId,
+                LoanStatus.RETURNED
+        );
+
+        return Stream.concat(
+                        ownerLoans.stream(),
+                        renterLoans.stream()
+                )
+                .filter(loan ->
+                        !feedbackRepository.existsByLoan_IdAndReviewer_Id(
+                                loan.id(),
+                                userId
+                        )
+                )
+                .map(loan -> new PendingFeedbackResponse(
+                        loan.id(),
+                        loan.bookId(),
+                        loan.ownerId().equals(userId)
+                                ? loan.renterId()
+                                : loan.ownerId(),
+                        loan.actualReturnDate()
+                ))
+                .sorted(
+                        Comparator.comparing(
+                                PendingFeedbackResponse::returnedAt
+                        ).reversed()
+                )
                 .toList();
     }
 }

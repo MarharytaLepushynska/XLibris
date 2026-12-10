@@ -12,6 +12,10 @@ import com.group.xlibris.loan.internal.LoanRepository;
 import com.group.xlibris.user.Role;
 import com.group.xlibris.user.User;
 import com.group.xlibris.user.internal.UserRepository;
+import com.group.xlibris.security.jwt.JwtService;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +34,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @IntegrationTest
-@AutoConfigureMockMvc(addFilters = false)
 @Transactional
 class FeedbackControllerTest {
 
@@ -51,6 +54,12 @@ class FeedbackControllerTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private UserDetailsService userDetailsService;
 
     private UUID feedbackId;
     private UUID loanId;
@@ -232,9 +241,10 @@ class FeedbackControllerTest {
                 "Excellent experience"
         );
 
-        mvc.perform(post("/api/feedbacks")
+        performAuthenticated(post("/api/feedbacks")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(request)))
+                        .content(objectMapper.writeValueAsString(request)),
+                "new.reviewer@example.com")
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").exists())
@@ -252,7 +262,7 @@ class FeedbackControllerTest {
     @Test
     void shouldGetFeedbackById() throws Exception {
 
-        mvc.perform(get("/api/feedbacks/{id}", feedbackId))
+        performAuthenticated(get("/api/feedbacks/{id}", feedbackId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id")
                         .value(feedbackId.toString()))
@@ -270,7 +280,7 @@ class FeedbackControllerTest {
     @Test
     void shouldGetAllFeedbacks() throws Exception {
 
-        mvc.perform(get("/api/feedbacks"))
+        performAuthenticated(get("/api/feedbacks"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(2));
@@ -279,7 +289,7 @@ class FeedbackControllerTest {
     @Test
     void shouldFilterFeedbacksByReviewedUserId() throws Exception {
 
-        mvc.perform(get("/api/feedbacks")
+        performAuthenticated(get("/api/feedbacks")
                         .param(
                                 "reviewedUserId",
                                 reviewedUserId.toString()
@@ -302,7 +312,7 @@ class FeedbackControllerTest {
                 ""
         );
 
-        mvc.perform(post("/api/feedbacks")
+        performAuthenticated(post("/api/feedbacks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
@@ -315,7 +325,7 @@ class FeedbackControllerTest {
     @Test
     void shouldReturnUnreadableProblemDetail() throws Exception {
 
-        mvc.perform(post("/api/feedbacks")
+        performAuthenticated(post("/api/feedbacks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ invalid json }"))
                 .andExpect(status().isBadRequest())
@@ -331,7 +341,7 @@ class FeedbackControllerTest {
                         "550e8400-e29b-41d4-a716-446655440999"
                 );
 
-        mvc.perform(get("/api/feedbacks/{id}", id))
+        performAuthenticated(get("/api/feedbacks/{id}", id))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title")
                         .value("Resource not found"));
@@ -340,7 +350,7 @@ class FeedbackControllerTest {
     @Test
     void shouldRejectFeedbackForSameUser() throws Exception {
 
-        UUID userId = UUID.randomUUID();
+        UUID userId = reviewerId;
 
         FeedbackRequest request = new FeedbackRequest(
                 UUID.randomUUID(),
@@ -350,7 +360,7 @@ class FeedbackControllerTest {
                 "Test"
         );
 
-        mvc.perform(post("/api/feedbacks")
+        performAuthenticated(post("/api/feedbacks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
@@ -369,7 +379,7 @@ class FeedbackControllerTest {
                 "Second feedback"
         );
 
-        mvc.perform(post("/api/feedbacks")
+        performAuthenticated(post("/api/feedbacks")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
@@ -416,6 +426,29 @@ class FeedbackControllerTest {
                 owner,
                 null,
                 null
+        );
+    }
+    private ResultActions performAuthenticated(
+            MockHttpServletRequestBuilder request
+    ) throws Exception {
+
+        return performAuthenticated(
+                request,
+                "reviewer1@example.com"
+        );
+    }
+
+    private ResultActions performAuthenticated(
+            MockHttpServletRequestBuilder request,
+            String email
+    ) throws Exception {
+
+        var userDetails = userDetailsService.loadUserByUsername(email);
+
+        String token = jwtService.generateToken(userDetails);
+
+        return mvc.perform(
+                request.header("Authorization", "Bearer " + token)
         );
     }
 }
