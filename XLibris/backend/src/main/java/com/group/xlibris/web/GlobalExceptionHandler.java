@@ -21,6 +21,7 @@ import com.group.xlibris.report.InvalidReportStateException;
 import com.group.xlibris.report.NotLoanParticipantException;
 import com.group.xlibris.report.SelfReportException;
 import com.group.xlibris.user.ContactAccessDeniedException;
+import com.group.xlibris.user.DuplicateEmailException;
 import com.group.xlibris.user.UserHasActiveLoansException;
 import com.group.xlibris.validator.ValidatorService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -411,6 +412,18 @@ public class GlobalExceptionHandler {
                 "Invalid value for parameter '" + exception.getName() + "'"
         );
         return ResponseEntity.badRequest().body(problem);
+    }
+
+    @ExceptionHandler(DuplicateEmailException.class)
+    public ResponseEntity<ProblemDetail> handleDuplicateEmail(
+            DuplicateEmailException exception
+    ) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+        problem.setTitle("Email already in use");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     private void auditInvalidRequest(HttpServletRequest request, Exception exception) {

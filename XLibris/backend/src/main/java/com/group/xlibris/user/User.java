@@ -15,7 +15,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @Getter
 @Entity
-@Table(name = "users")
+@Table(name = "users",
+        uniqueConstraints = @UniqueConstraint(
+                name = "users_email",
+                columnNames = "email"
+        )
+)
 public class User {
 
     protected User() {}

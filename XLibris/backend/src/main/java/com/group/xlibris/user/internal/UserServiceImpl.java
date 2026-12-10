@@ -76,6 +76,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse createUser(CreateUserCommand command) {
+        if (userRepository.existsByEmail(command.email())) {
+            throw new DuplicateEmailException();
+        }
+
         User user = User.create(command);
         user.setPassword(passwordEncoder.encode(command.password()));
         User saved = userRepository.save(user);
@@ -92,6 +96,10 @@ public class UserServiceImpl implements UserService {
 
         if (!id.equals(requesterId)) {
             throw new AccessDeniedException("User can only change their information");
+        }
+
+        if (userRepository.existsByEmailAndIdNot(command.email(), id)) {
+            throw new DuplicateEmailException();
         }
 
         User user = findUserOrThrow(id);
