@@ -3,6 +3,7 @@ package com.group.xlibris.loan.service;
 
 import com.group.xlibris.book.Book;
 import com.group.xlibris.book.BookService;
+import com.group.xlibris.common.AccessDeniedException;
 import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.loan.*;
 import com.group.xlibris.loan.internal.CreateLoanCommand;
@@ -221,7 +222,7 @@ class LoanServiceImplTest {
         when(loanRepository.save(any(Loan.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(book.getId()).thenReturn(bookId);
 
-        LoanResponse response = loanService.returnLoan(loanId);
+        LoanResponse response = loanService.returnLoan(loanId, ownerId);
 
         assertNotNull(response);
         assertEquals(LoanStatus.RETURNED, response.status());
@@ -243,7 +244,7 @@ class LoanServiceImplTest {
     void shouldThrowNotFoundWhenReturningMissingLoan() {
         when(loanRepository.findById(loanId)).thenReturn(Optional.empty());
 
-        assertThrows(NotFoundException.class, () -> loanService.returnLoan(loanId));
+        assertThrows(NotFoundException.class, () -> loanService.returnLoan(loanId, ownerId));
         verify(loanRepository).findById(loanId);
         verify(loanRepository, never()).save(any());
         verifyNoInteractions(eventPublisher);
@@ -254,7 +255,7 @@ class LoanServiceImplTest {
         loan.assignToReturned();
         when(loanRepository.findById(loanId)).thenReturn(Optional.of(loan));
 
-        assertThrows(InvalidLoanStateException.class, () -> loanService.returnLoan(loanId));
+        assertThrows(InvalidLoanStateException.class, () -> loanService.returnLoan(loanId, ownerId));
         verify(loanRepository).findById(loanId);
         verify(loanRepository, never()).save(any());
         verifyNoInteractions(eventPublisher);
@@ -278,6 +279,15 @@ class LoanServiceImplTest {
         assertThrows(NotFoundException.class, () -> loanService.removeLoan(loanId));
         verify(loanRepository).existsById(loanId);
         verify(loanRepository, never()).deleteById(any());
+        verifyNoInteractions(eventPublisher);
+    }
+
+    @Test
+    void shouldThrowAccessDeniedWhenNotOwnerReturnsLoan() {
+        when(loanRepository.findById(loanId)).thenReturn(Optional.of(loan));
+
+        assertThrows(AccessDeniedException.class, () -> loanService.returnLoan(loanId, renterId));
+        verify(loanRepository, never()).save(any());
         verifyNoInteractions(eventPublisher);
     }
 }
