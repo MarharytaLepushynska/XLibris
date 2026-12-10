@@ -1,0 +1,126 @@
+
+.book-cover {
+    --cover-base: #e9ddcc;
+    --cover-shape: #9a7657;
+    --cover-detail: #c5a98b;
+
+    position: relative;
+    display: block;
+    flex: 0 0 80px;
+    width: 80px;
+    height: 136px;
+    box-sizing: border-box;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 4px 9px 9px 4px;
+    background: var(--cover-base);
+    color: var(--cover-ink, #49382b);
+    box-shadow:
+            2px 4px 9px rgb(0 0 0 / 16%),
+            inset 5px 0 0 rgb(0 0 0 / 10%);
+}
+
+.book-cover::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0 auto 0 7px;
+    width: 1px;
+    background: rgb(255 255 255 / 28%);
+    content: '';
+}
+
+.book-cover-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--cover-shape);
+    stroke: var(--cover-detail);
+    stroke-width: 2;
+    opacity: .96;
+}
+
+.book-cover-art .cover-cutout {
+    fill: none;
+    stroke: var(--cover-detail);
+    stroke-width: 4;
+}
+
+.book-cover-art .cover-cutout-fill {
+    fill: var(--cover-detail);
+    stroke: none;
+}
+
+.book-cover-art--1,
+.book-cover-art--4,
+.book-cover-art--7 {
+    opacity: .9;
+}
+
+/* Світла тема */
+
+.app-root[data-palette="latte"] .book-cover {
+    --cover-base: #e9ddcc;
+    --cover-shape: #a47b59;
+    --cover-detail: #d0b596;
+    --cover-ink: #493629;
+}
+
+.app-root[data-palette="sage"] .book-cover {
+    --cover-base: #dfe6d8;
+    --cover-shape: #71836a;
+    --cover-detail: #b5c3a8;
+    --cover-ink: #344535;
+}
+
+.app-root[data-palette="rose"] .book-cover {
+    --cover-base: #f0dfdc;
+    --cover-shape: #ad7881;
+    --cover-detail: #d9b2b2;
+    --cover-ink: #573b43;
+}
+
+.app-root[data-palette="espresso"] .book-cover {
+    --cover-base: #d9c8b4;
+    --cover-shape: #735442;
+    --cover-detail: #b49376;
+    --cover-ink: #39291f;
+}
+
+/* Темна тема */
+
+.app-root[data-theme="dark"][data-palette="latte"] .book-cover {
+    --cover-base: #49392e;
+    --cover-shape: #987354;
+    --cover-detail: #c09a75;
+    --cover-ink: #f4e6d5;
+}
+
+.app-root[data-theme="dark"][data-palette="sage"] .book-cover {
+    --cover-base: #344237;
+    --cover-shape: #647d66;
+    --cover-detail: #a5b99e;
+    --cover-ink: #edf2e8;
+}
+
+.app-root[data-theme="dark"][data-palette="rose"] .book-cover {
+    --cover-base: #49343b;
+    --cover-shape: #9b6874;
+    --cover-detail: #d09aa2;
+    --cover-ink: #f8e9e9;
+}
+
+.app-root[data-theme="dark"][data-palette="espresso"] .book-cover {
+    --cover-base: #403128;
+    --cover-shape: #8b684e;
+    --cover-detail: #c09a76;
+    --cover-ink: #f2e5d7;
+}
+
+@media (max-width: 480px) {
+    .book-cover {
+        flex-basis: 68px;
+        width: 68px;
+        height: 120px;
+    }
+}

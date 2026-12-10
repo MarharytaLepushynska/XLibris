@@ -5,6 +5,8 @@ import com.group.xlibris.security.jwt.JwtService;
 import com.group.xlibris.user.User;
 import com.group.xlibris.user.Role;
 import com.group.xlibris.user.internal.UserRepository;
+import com.group.xlibris.notification.NotificationService;
+import com.group.xlibris.notification.NotificationType;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +50,9 @@ class NotificationIntegrationTest {
 
     @Autowired
     UserDetailsService userDetailsService;
+
+    @Autowired
+    NotificationService notificationService;
 
 
     private UUID insertUser() {
@@ -214,5 +219,83 @@ class NotificationIntegrationTest {
                 .single();
 
         assertThat(after).isEqualTo(before);
+    }
+
+    @Test
+    void markNotificationsAsRead_verifyDatabase()
+            throws Exception {
+
+        UUID userId = insertUser();
+        UUID anotherUserId = insertUser();
+
+        String token = generateToken(userId);
+
+        UUID firstId = notificationService
+                .createSystemNotification(
+                        userId,
+                        NotificationType.FEEDBACK_REQUESTED,
+                        "Please leave feedback"
+                ).id();
+
+        notificationService.createSystemNotification(
+                userId,
+                NotificationType.LOAN_STATUS_CHANGED,
+                "Loan status changed"
+        );
+
+        UUID anotherNotificationId = notificationService
+                .createSystemNotification(
+                        anotherUserId,
+                        NotificationType.LOAN_STATUS_CHANGED,
+                        "Another user's notification"
+                ).id();
+
+        mvc.perform(get("/api/notifications/unread-count")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(2));
+
+        mvc.perform(patch("/api/notifications/{id}/read", firstId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.read").value(true));
+
+        entityManager.flush();
+
+        Long readCount = jdbc.sql("""
+            SELECT COUNT(*)
+            FROM notifications
+            WHERE id = UUID_TO_BIN(:id)
+            AND read_at IS NOT NULL
+            """)
+                .param("id", firstId.toString())
+                .query(Long.class)
+                .single();
+
+        assertThat(readCount).isEqualTo(1L);
+
+        mvc.perform(patch("/api/notifications/read-all")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.updatedCount").value(1));
+
+        mvc.perform(get("/api/notifications/unread-count")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(0));
+
+        entityManager.flush();
+
+        Long anotherUnreadCount = jdbc.sql("""
+            SELECT COUNT(*)
+            FROM notifications
+            WHERE id = UUID_TO_BIN(:id)
+            AND read_at IS NULL
+            """)
+                .param("id", anotherNotificationId.toString())
+                .query(Long.class)
+                .single();
+
+        assertThat(anotherUnreadCount).isEqualTo(1L);
     }
 }

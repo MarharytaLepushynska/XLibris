@@ -1,3 +1,4 @@
+
 import {useCallback, useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Account} from './features/auth/Account'
@@ -5,6 +6,8 @@ import {hasRole, type Session} from './features/auth/api'
 import {Catalog} from './features/books/Catalog'
 import {ProfilePage} from './features/profile/ProfilePage'
 import {UsersPage} from './features/users/UserPage'
+import {NotificationsPage} from './features/notifications/NotificationsPage'
+import {useNotifications} from './features/notifications/useNotifications'
 import {AppLayout} from './features/components/AppLayout'
 import {ApiError} from './api/client'
 import {RequestsPage} from './features/requests/RequestsPage'
@@ -14,9 +17,10 @@ import {
 } from './features/profile/api'
 import './styles.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications'
 type ThemeMode = 'light' | 'dark'
 type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
+type MyProfile = Awaited<ReturnType<typeof getMyProfile>>
 
 const SESSION_KEY = 'xlibris-session'
 
@@ -77,6 +81,7 @@ function App() {
 
     const [theme, setTheme] = useState<ThemeMode>('light')
     const [palette, setPalette] = useState<Palette>('latte')
+    const [myProfile, setMyProfile] = useState<MyProfile | null>(null)
 
     const [preferencesLoading, setPreferencesLoading] = useState(true)
     const [preferencesError, setPreferencesError] = useState('')
@@ -91,13 +96,20 @@ function App() {
         clearSession()
         setSessionNotice('Сесія завершилася. Увійдіть знову.')
         setSession(null)
+        setMyProfile(null)
     }, [])
+
+    const notificationsState = useNotifications(
+        session?.accessToken ?? null,
+        endExpiredSession,
+    )
 
     function logOut() {
         clearSession()
         setScreen('catalog')
         setSessionNotice('')
         setSession(null)
+        setMyProfile(null)
         setTheme('light')
         setPalette('latte')
         setPreferencesLoading(true)
@@ -127,7 +139,11 @@ function App() {
                 )
                 if (!active) return
 
-                setActiveProfileToken(profile.accountStatus === 'ACTIVE' ? accessToken : null)
+                setActiveProfileToken(
+                    profile.accountStatus === 'ACTIVE' ? accessToken : null
+                )
+
+                setMyProfile(profile)
 
                 const loadedTheme: ThemeMode =
                     profile.themeMode === 'DARK' ? 'dark' : 'light'
@@ -283,10 +299,13 @@ function App() {
                 onUnauthorized={endExpiredSession}
                 canOpenRequests={canOpenRequests}
                 onRequests={() => setScreen('requests')}
+                onNotifications={() => setScreen('notifications')}
+                unreadCount={notificationsState.unreadCount}
             >
                 {activeScreen === 'catalog' && (
                     <Catalog
                         accessToken={session.accessToken}
+                        palette={palette}
                         onLogout={logOut}
                         onUnauthorized={endExpiredSession}
                         onUsers={() => {
@@ -301,6 +320,8 @@ function App() {
                     <ProfilePage
                         accessToken={session.accessToken}
                         onUnauthorized={endExpiredSession}
+                        initialProfile={myProfile}
+                        onProfileUpdated={setMyProfile}
                         theme={theme}
                         palette={palette}
                         onThemeChange={setTheme}
@@ -319,6 +340,12 @@ function App() {
                     <UsersPage
                         accessToken={session.accessToken}
                         onUnauthorized={endExpiredSession}
+                    />
+                )}
+
+                {activeScreen === 'notifications' && (
+                    <NotificationsPage
+                        notificationsState={notificationsState}
                     />
                 )}
             </AppLayout>

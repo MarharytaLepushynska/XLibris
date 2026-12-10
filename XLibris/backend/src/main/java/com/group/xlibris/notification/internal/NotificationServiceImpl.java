@@ -10,6 +10,8 @@ import com.group.xlibris.user.UserService;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.group.xlibris.common.AccessDeniedException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -115,5 +117,59 @@ public class NotificationServiceImpl implements NotificationService {
                 .filter(notification ->
                         notification.getCreatedAt().isAfter(yesterday))
                 .count();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public NotificationResponse getForUser(UUID id, UUID userId) {
+        return NotificationResponse.from(
+                findOwnedNotification(id, userId)
+        );
+    }
+
+    @Override
+    @Transactional
+    public NotificationResponse markAsRead(UUID id, UUID userId) {
+
+        Notification notification = findOwnedNotification(id, userId);
+
+        notification.markAsRead();
+
+        return NotificationResponse.from(notification);
+    }
+
+    @Override
+    @Transactional
+    public int markAllAsRead(UUID userId) {
+
+        return notificationRepository.markAllAsRead(
+                userId,
+                Instant.now()
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long countUnread(UUID userId) {
+
+        return notificationRepository
+                .countByUser_IdAndReadAtIsNull(userId);
+    }
+
+    private Notification findOwnedNotification(UUID id, UUID userId) {
+
+        Notification notification = notificationRepository
+                .findByIdWithUser(id)
+                .orElseThrow(() -> new NotFoundException(
+                        "Notification with id " + id + " not found"
+                ));
+
+        if (!notification.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException(
+                    "You can only access your own notifications"
+            );
+        }
+
+        return notification;
     }
 }
