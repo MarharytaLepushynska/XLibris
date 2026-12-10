@@ -1,3 +1,4 @@
+
 package com.group.xlibris.loan.dto;
 
 import com.group.xlibris.loan.LoanStatus;
@@ -17,6 +18,7 @@ public record LoanCardView(
         String bookTitle,
         UUID personId,
         String personName,
+        String personPhotoUrl,
         boolean incoming,
         Instant startDate,
         Instant expectedReturnDate,
@@ -33,6 +35,7 @@ public record LoanCardView(
                 loan.getBook().getTitle(),
                 person.getId(),
                 person.getName(),
+                person.getPhotoURL(),
                 incoming,
                 loan.getStartDate(),
                 loan.getExpectedReturnDate(),
