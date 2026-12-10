@@ -43,16 +43,11 @@ function chipClass(active: boolean) {
         : 'filter-chip'
 }
 
-function BookCard({book, onEdit, onBorrow}: { book: Book, onEdit?: () => void, onBorrow?: () => void }) {
-
-function BookCard({
-                      book,
-                      palette,
-                      onEdit
-                  }: {
+function BookCard({book, palette, onEdit, onBorrow}: {
     book: Book
     palette: Palette
     onEdit?: () => void
+    onBorrow?: () => void
 }) {
     return (
         <article className="book-card">
@@ -118,21 +113,13 @@ function BookCard({
     )
 }
 
-function CatalogSection({title, books, emptyText, onEdit, onBorrow}: {
-    title: string; books: Book[]; emptyText: string; onEdit?: (book: Book) => void,
-    onBorrow?: (book: Book) => void
-function CatalogSection({
-                            title,
-                            books,
-                            palette,
-                            emptyText,
-                            onEdit
-                        }: {
+function CatalogSection({title, books, palette, emptyText, onEdit, onBorrow}: {
     title: string
     books: Book[]
     palette: Palette
     emptyText: string
     onEdit?: (book: Book) => void
+    onBorrow?: (book: Book) => void
 }) {
     return (
         <section
@@ -149,20 +136,11 @@ function CatalogSection({
                         <BookCard
                             key={book.id}
                             book={book}
+                            palette={palette}
                             onEdit={onEdit ? () => onEdit(book) : undefined}
                             onBorrow={
                                 onBorrow && book.status !== 'BLOCKED'
-                                ? () => onBorrow(book)
-                                : undefined
-                            }
-                        />
-                        <BookCard
-                            key={book.id}
-                            book={book}
-                            palette={palette}
-                            onEdit={
-                                onEdit
-                                    ? () => onEdit(book)
+                                    ? () => onBorrow(book)
                                     : undefined
                             }
                         />
@@ -530,9 +508,6 @@ export function Catalog({
                         <CatalogSection
                             title="Інші книги"
                             books={otherBooks}
-                            emptyText={isFiltering
-                                ? 'За цими умовами нічого не знайдено.'
-                                : 'Інших книг поки немає.'}
                             onBorrow={canCreate && userId ? book => {
                                 setBorrowNotice('')
                                 setBorrowedBook(book)
