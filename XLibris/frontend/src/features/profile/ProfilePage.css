@@ -20,10 +20,6 @@
     transition: background 0.25s ease, color 0.25s ease;
 }
 
-/* =========================================
-   PROFILE CONTENT
-   ========================================= */
-
 .profile-content {
     width: 100%;
     max-width: 1320px;
@@ -69,10 +65,6 @@
     color: var(--profile-accent);
     font-size: 27px;
 }
-
-/* =========================================
-   PROFILE HERO
-   ========================================= */
 
 .profile-hero {
     display: flex;
@@ -138,10 +130,6 @@
     font-size: 17px;
 }
 
-/* =========================================
-   BUTTONS
-   ========================================= */
-
 .profile-primary-button {
     display: inline-flex;
     align-items: center;
@@ -187,10 +175,6 @@
     background: var(--profile-soft);
 }
 
-/* =========================================
-   NOTIFICATIONS
-   ========================================= */
-
 .profile-success {
     display: flex;
     align-items: center;
@@ -207,10 +191,6 @@
 .profile-success span {
     font-size: 17px;
 }
-
-/* =========================================
-   MAIN PROFILE LAYOUT
-   ========================================= */
 
 .profile-layout {
     display: grid;
@@ -253,10 +233,6 @@
     color: var(--profile-accent);
     font-size: 21px;
 }
-
-/* =========================================
-   PROFILE FORM
-   ========================================= */
 
 .profile-fields {
     display: grid;
@@ -345,10 +321,6 @@
     border-top: 1px solid var(--profile-border);
 }
 
-/* =========================================
-   APPEARANCE SETTINGS
-   ========================================= */
-
 .profile-side-column {
     display: grid;
     gap: 22px;
@@ -381,10 +353,6 @@
     color: var(--profile-muted);
     font-size: 11px;
 }
-
-/* =========================================
-   LIGHT / DARK SWITCH
-   ========================================= */
 
 .profile-theme-switch {
     display: grid;
@@ -426,10 +394,6 @@
 .profile-theme-switch button span {
     font-size: 17px;
 }
-
-/* =========================================
-   COLOR PALETTES
-   ========================================= */
 
 .profile-palettes {
     display: grid;
@@ -484,10 +448,6 @@
     font-size: 16px;
     font-weight: 700;
 }
-
-/* =========================================
-   THEME PREVIEW
-   ========================================= */
 
 .profile-preview {
     margin-top: 24px;
@@ -588,10 +548,6 @@
     background: var(--profile-border);
 }
 
-/* =========================================
-   SECURITY
-   ========================================= */
-
 .security-card .profile-section-heading {
     margin-bottom: 17px;
 }
@@ -625,9 +581,81 @@
     line-height: 1.6;
 }
 
-/* =========================================
-   FOOTER
-   ========================================= */
+.password-form {
+    display: grid;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.password-form .profile-field {
+    gap: 7px;
+}
+
+.password-form .profile-field input {
+    min-height: 42px;
+}
+
+
+.security-card .password-form .password-visibility {
+    position: static !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+.security-card .password-form .password-visibility label {
+    position: static !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    color: var(--profile-muted);
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.security-card .password-form .password-visibility input[type="checkbox"] {
+    position: static !important;
+    display: block;
+    flex: 0 0 15px;
+    width: 15px;
+    height: 15px;
+    min-height: 15px;
+    margin: 0;
+    padding: 0;
+    transform: none !important;
+    accent-color: var(--profile-accent);
+}
+
+
+.password-feedback {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.password-feedback--error {
+    background: #f5e3e1;
+    color: #873d38;
+}
+
+.password-feedback--success {
+    background: var(--profile-success-bg);
+    color: var(--profile-success);
+}
+
+.password-submit {
+    width: 100%;
+}
 
 .profile-footer {
     display: flex;
@@ -646,10 +674,6 @@
     font-size: 15px;
     font-weight: 700;
 }
-
-/* =========================================
-   RESPONSIVE
-   ========================================= */
 
 @media (max-width: 950px) {
     .profile-page {
