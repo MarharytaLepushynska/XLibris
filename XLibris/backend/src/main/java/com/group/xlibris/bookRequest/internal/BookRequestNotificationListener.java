@@ -4,6 +4,7 @@ import com.group.xlibris.bookRequest.BookRequestCreatedEvent;
 import com.group.xlibris.bookRequest.BookRequestStatusChangedEvent;
 import com.group.xlibris.notification.NotificationService;
 import com.group.xlibris.notification.NotificationType;
+import com.group.xlibris.bookRequest.WaitlistPositionChangedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
@@ -68,5 +69,20 @@ public class BookRequestNotificationListener {
             default -> {
             }
         }
+    }
+    @ApplicationModuleListener
+    public void handleWaitlistPositionChanged(
+            WaitlistPositionChangedEvent event
+    ) {
+        notificationService.createSystemNotification(
+                event.requesterId(),
+                NotificationType.WAITLIST_POSITION_CHANGED,
+                "Ваша позиція в черзі на книгу «"
+                + event.bookTitle()
+                + "» змінилася з "
+                + event.previousPosition()
+                + " на "
+                + event.newPosition()
+        );
     }
 }

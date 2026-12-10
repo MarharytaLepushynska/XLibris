@@ -18,6 +18,7 @@ import com.group.xlibris.common.AccessDeniedException;
 import com.group.xlibris.user.User;
 import com.group.xlibris.user.UserService;
 import com.group.xlibris.bookRequest.BookRequestCreatedEvent;
+import com.group.xlibris.bookRequest.WaitlistPositionChangedEvent;
 import jakarta.transaction.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
@@ -137,7 +138,19 @@ public class BookRequestServiceImpl implements BookRequestService {
             checkFirstInQueue(existing);
         }
 
-        return saveStatus(existing, target);
+        boolean queueChanged = previousStatus.isOpen() && !target.isOpen();
+
+        UUID bookId = existing.getBook().getId();
+
+        Map<UUID, Integer> previousPositions = queueChanged ? getQueuePositions(bookId) : Map.of();
+
+        BookRequestResponse response = saveStatus(existing, target);
+
+        if (queueChanged) {
+            publishQueuePositionChanges(bookId, previousPositions);
+        }
+
+        return response;
     }
 
     @Override
@@ -167,6 +180,48 @@ public class BookRequestServiceImpl implements BookRequestService {
     private List<BookRequestEntity> getOpenRequests(UUID bookId) {
         return repository.findByBook_IdAndStatusInOrderByCreatedAtAsc(bookId, List.of(BookRequestStatus.PENDING,
                 BookRequestStatus.APPROVED));
+    }
+
+    private Map<UUID, Integer> getQueuePositions(UUID bookId) {
+        List<BookRequestEntity> queue = getOpenRequests(bookId);
+
+        Map<UUID, Integer> positions = new HashMap<>();
+
+        for (int i = 0; i < queue.size(); i++) {
+            positions.put(queue.get(i).getId(), i + 1);
+        }
+
+        return positions;
+    }
+
+    private void publishQueuePositionChanges(
+            UUID bookId,
+            Map<UUID, Integer> previousPositions
+    ) {
+        List<BookRequestEntity> queue = getOpenRequests(bookId);
+
+        for (int i = 0; i < queue.size(); i++) {
+            BookRequestEntity request = queue.get(i);
+
+            Integer previousPosition =
+                    previousPositions.get(request.getId());
+
+            int newPosition = i + 1;
+
+            if (previousPosition != null
+                && previousPosition != newPosition) {
+
+                eventPublisher.publishEvent(
+                        new WaitlistPositionChangedEvent(
+                                request.getId(),
+                                request.getRequester().getId(),
+                                request.getBook().getTitle(),
+                                previousPosition,
+                                newPosition
+                        )
+                );
+            }
+        }
     }
 
     private void checkFirstInQueue(BookRequestEntity request) {
