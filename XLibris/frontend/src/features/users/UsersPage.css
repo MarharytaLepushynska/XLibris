@@ -1,3 +1,4 @@
+
 .users-nav {
   display: grid;
   gap: 8px;
@@ -167,22 +168,79 @@
   color: #8e3546;
 }
 
+/* =========================================
+   BLOCK / UNBLOCK BUTTON
+   ========================================= */
+
 .user-status-button {
+  --danger-bg: #a6534d;
+  --danger-border: #91443f;
+  --danger-text: #fff8f3;
+
   width: 100%;
   margin-top: auto;
   padding: 11px;
-  border: 1px solid #d4a8af;
+  border: 1px solid var(--danger-border);
   border-radius: 13px;
-  background: #f4e5e8;
-  color: var(--accent);
+  background: var(--danger-bg);
+  color: var(--danger-text);
   font-weight: 700;
   cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.app-layout[data-palette="latte"] .user-status-button {
+  --danger-bg: #a6534d;
+  --danger-border: #91443f;
+}
+
+.app-layout[data-palette="sage"] .user-status-button {
+  --danger-bg: #8e5149;
+  --danger-border: #79423c;
+}
+
+.app-layout[data-palette="rose"] .user-status-button {
+  --danger-bg: #984858;
+  --danger-border: #803b4b;
+}
+
+.app-layout[data-palette="espresso"] .user-status-button {
+  --danger-bg: #75413b;
+  --danger-border: #60332e;
+}
+
+/* DARK THEME */
+
+.app-layout[data-theme="dark"] .user-status-button {
+  --danger-bg: #633b37;
+  --danger-border: #80504a;
+  --danger-text: #f1d8d1;
+}
+
+.app-layout[data-theme="dark"][data-palette="sage"] .user-status-button {
+  --danger-bg: #59413a;
+  --danger-border: #76534a;
+}
+
+.app-layout[data-theme="dark"][data-palette="rose"] .user-status-button {
+  --danger-bg: #653744;
+  --danger-border: #875060;
+}
+
+.app-layout[data-theme="dark"][data-palette="espresso"] .user-status-button {
+  --danger-bg: #56332e;
+  --danger-border: #75483f;
 }
 
 .user-card[data-blocked="true"] .user-status-button {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--card-bg);
+}
+
+.user-status-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
 }
 
 .user-status-button:disabled {
@@ -200,6 +258,10 @@
   outline: 2px solid var(--card-bg);
   outline-offset: 3px;
 }
+
+/* =========================================
+   NOTIFICATIONS
+   ========================================= */
 
 .users-toast-region {
   position: fixed;
@@ -221,6 +283,10 @@
   box-shadow: 0 8px 24px rgb(52 43 37 / 14%);
 }
 
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
 @media (max-width: 1200px) {
   .users-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -233,7 +299,10 @@
   }
 }
 
-/*це до формочки редагування*/
+/* =========================================
+   USER EDIT FORM
+   ========================================= */
+
 .user-card-actions,
 .user-edit-actions {
   display: flex;
@@ -314,6 +383,10 @@
   opacity: .65;
   cursor: default;
 }
+
+/* =========================================
+   USER AVATAR IMAGE
+   ========================================= */
 
 .user-avatar {
   width: 62px;
