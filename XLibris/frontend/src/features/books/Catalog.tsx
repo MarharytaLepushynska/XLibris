@@ -1,7 +1,8 @@
 import {useEffect, useState} from 'react'
 import {ApiError} from '../../api/client'
-import {getAccountStatus, hasRole, hasUserRole, type AccountStatus, getCurrentUser} from '../auth/api'
+import {getAccountStatus, hasUserRole, type AccountStatus, getCurrentUser} from '../auth/api'
 import {getBooks, type Book} from './api'
+import {BookForm} from './BookForm'
 import './Catalog.css'
 
 type CatalogProps = {
@@ -25,7 +26,8 @@ function chipClass(active: boolean) {
     return active ? 'filter-chip filter-chip-active' : 'filter-chip'
 }
 
-function BookCard({book}: { book: Book }) {
+function BookCard({book, onEdit}: { book: Book, onEdit?: () => void }) {
+
     return (
         <article className="book-card">
             <div className="book-card-top">
@@ -58,18 +60,29 @@ function BookCard({book}: { book: Book }) {
                     <dd>{book.authorName ?? 'Не вказано'}</dd>
                 </div>
             </dl>
+
+            {onEdit && (
+                <button className="book-edit" type="button" onClick={onEdit}>
+                    Редагувати
+                </button>
+            )}
+
         </article>
     )
 }
 
-function CatalogSection({title, books, emptyText}: { title: string; books: Book[]; emptyText: string }) {
+function CatalogSection({title, books, emptyText, onEdit}: {
+    title: string; books: Book[]; emptyText: string; onEdit?: (book: Book) => void
+}) {
     return (
         <section className="catalog-section" aria-label={title}>
             <h2 className="catalog-section-title">{title}</h2>
 
             {books.length > 0 ? (
                 <div className="book-grid">
-                    {books.map(book => <BookCard key={book.id} book={book}/>)}
+                    {books.map(book => (
+                        <BookCard key={book.id} book={book} onEdit={onEdit ? () => onEdit(book) : undefined}/>
+                    ))}
                 </div>
             ) : (
                 <p className="catalog-empty">{emptyText}</p>
@@ -78,7 +91,7 @@ function CatalogSection({title, books, emptyText}: { title: string; books: Book[
     )
 }
 
-export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onRequests}: CatalogProps) {
+export function Catalog({accessToken, onUnauthorized}: CatalogProps) {
     const [books, setBooks] = useState<Book[] | null>(null)
     const [accountStatus, setAccountStatus] = useState<AccountStatus | null>(null)
     const [loadFailed, setLoadFailed] = useState(false)
@@ -88,9 +101,14 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
     const [genre, setGenre] = useState('ALL')
     const [status, setStatus] = useState<StatusFilter>('ALL')
 
+    const [reloadToken, setReloadToken] = useState(0)
+    const [isFormOpen, setFormOpen] = useState(false)
+    const [editedBook, setEditedBook] = useState<Book | null>(null)
+
     useEffect(() => {
         const controller = new AbortController()
         const {signal} = controller
+        setLoadFailed(false)
 
         function handleError(error: unknown) {
             if (signal.aborted) return
@@ -117,11 +135,9 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
         })
 
         return () => controller.abort()
-    }, [accessToken, onUnauthorized])
+    }, [accessToken, onUnauthorized, reloadToken])
 
     const canCreate = accountStatus === 'ACTIVE' && hasUserRole(accessToken)
-    const canViewUsers = accountStatus === 'ACTIVE' && (hasRole(accessToken, 'ADMIN') || hasRole(accessToken, 'MODERATOR'))
-
     const allBooks = books ?? []
 
     const genres = Array.from(
@@ -146,6 +162,22 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
         setStatus('ALL')
     }
 
+    function openCreateForm() {
+        setEditedBook(null)
+        setFormOpen(true)
+    }
+
+    function openEditForm(book: Book) {
+        setEditedBook(book)
+        setFormOpen(true)
+    }
+
+    function handleSaved() {
+        setFormOpen(false)
+        setEditedBook(null)
+        setReloadToken(token => token + 1)
+    }
+
     const myBooks = visibleBooks.filter(book => book.ownerId === userId)
     const otherBooks = visibleBooks.filter(book => book.ownerId !== userId)
 
@@ -156,7 +188,12 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
                 <header className="catalog-heading">
                     <h1>Каталог книг</h1>
                     {canCreate && (
-                        <button className="button catalog-add" type="button" disabled>
+                        <button
+                            className="button catalog-add"
+                            type="button"
+                            disabled={userId === null}
+                            onClick={openCreateForm}
+                        >
                             + Додати книгу
                         </button>
                     )}
@@ -243,7 +280,8 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
                                             aria-pressed={status === value}
                                             onClick={() => setStatus(value)}
                                         >
-                                            <span className={`chip-dot status-${value.toLowerCase()}`} aria-hidden="true"/>
+                                            <span className={`chip-dot status-${value.toLowerCase()}`}
+                                                  aria-hidden="true"/>
                                             {statusLabels[value]}
                                         </button>
                                     ))}
@@ -269,6 +307,7 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
                             emptyText={isFiltering
                                 ? 'Серед ваших книг нічого не знайдено.'
                                 : 'Ви ще не додали жодної книги.'}
+                            onEdit={canCreate ? openEditForm : undefined}
                         />
                         <CatalogSection
                             title="Інші книги"
@@ -280,6 +319,17 @@ export function Catalog({accessToken, onLogout, onUnauthorized, onUsers, onReque
                     </>
                 )}
             </main>
+
+            {isFormOpen && userId && (
+                <BookForm
+                    accessToken={accessToken}
+                    userId={userId}
+                    book={editedBook}
+                    onClose={() => setFormOpen(false)}
+                    onSaved={handleSaved}
+                />
+            )}
+
         </div>
     )
 }
