@@ -17,6 +17,7 @@ import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.common.AccessDeniedException;
 import com.group.xlibris.user.User;
 import com.group.xlibris.user.UserService;
+import com.group.xlibris.bookRequest.BookRequestCreatedEvent;
 import jakarta.transaction.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
@@ -49,6 +50,7 @@ public class BookRequestServiceImpl implements BookRequestService {
     }
 
     @Override
+    @Transactional
     @AuditAction("BOOK_REQUEST_CREATE")
     public BookRequestResponse create(CreateBookRequestCommand command) {
         BookResponse book = bookService.getBookById(command.bookId());
@@ -80,7 +82,14 @@ public class BookRequestServiceImpl implements BookRequestService {
                 null
         );
         BookRequestEntity saved = repository.save(entity);
+
+        eventPublisher.publishEvent(new BookRequestCreatedEvent(
+                saved.getId(),
+                saved.getOwner().getId()
+        ));
+
         log.info("Book request for book with id={} was created", saved.getBook().getId());
+
         return BookRequestResponse.from(saved);
     }
 
@@ -142,6 +151,7 @@ public class BookRequestServiceImpl implements BookRequestService {
     }
 
     @Override
+    @Transactional
     public void cancelOpenRequests(UUID bookId) {
         for (BookRequestEntity request : getOpenRequests(bookId)) {
             saveStatus(request, BookRequestStatus.CANCELLED);
