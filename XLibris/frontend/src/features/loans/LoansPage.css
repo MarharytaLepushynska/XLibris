@@ -1,0 +1,286 @@
+.loans-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 36px;
+}
+
+.loans-heading {
+    margin-bottom: 28px;
+}
+
+.loans-heading h1 {
+    margin: 0 0 8px;
+    color: var(--text);
+    font: 700 34px var(--font-heading);
+}
+
+.loans-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.loans-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--divider);
+}
+
+.loans-tabs button {
+    padding: 12px 2px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.loans-tabs button[aria-pressed="true"] {
+    border-bottom-color: var(--accent);
+    color: var(--text);
+}
+
+.loans-tabs span {
+    margin-left: 4px;
+}
+
+.loans-tabs span,
+.loans-filter span,
+.loan-status {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--badge-bg);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.loans-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.loans-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--card-bg);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.loans-filter:hover {
+    background: var(--soft-bg);
+}
+
+.loans-filter[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--badge-bg);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.loans-filter span {
+    padding: 1px 7px;
+}
+
+.loans-tabs button:focus-visible,
+.loans-filter:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.loans-empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 52px 24px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--card-bg);
+    color: var(--muted);
+    text-align: center;
+}
+
+.loans-empty svg {
+    color: var(--accent);
+}
+
+.loans-empty h2 {
+    margin: 0;
+    color: var(--text);
+    font: 700 20px var(--font-heading);
+}
+
+.loans-empty p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.loans-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.loan-card {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--divider);
+    border-radius: 20px;
+    background: var(--card-bg);
+    box-shadow: 0 4px 14px rgb(118 84 60 / 6%);
+    overflow-wrap: anywhere;
+}
+
+.loan-person {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--divider);
+}
+
+.loan-avatar {
+    display: grid;
+    height: 54px;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--card-bg);
+    font: 700 20px var(--font-heading);
+}
+
+.loan-person strong,
+.loan-book h2 {
+    color: var(--text);
+    font: 700 19px/1.3 var(--font-heading);
+}
+
+.loan-card p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.loan-book {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.loan-book h2 {
+    margin: 0;
+}
+
+.loan-status[data-status="ACTIVE"] {
+    background: #e5e9d0;
+    color: #495325;
+}
+
+.loan-status[data-status="OVERDUE"] {
+    background: #ecd9df;
+    color: var(--accent);
+}
+
+.loan-dates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--soft-bg);
+}
+
+.loan-dates div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.loan-dates dt {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.loan-dates dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.loan-card .loan-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.loan-hint svg {
+    flex-shrink: 0;
+}
+
+.loan-actions {
+    display: flex;
+    margin-top: 14px;
+}
+
+.loan-actions > button {
+    flex: 1;
+    padding: 10px 12px;
+}
+
+.loan-toast {
+    cursor: pointer;
+    text-align: left;
+}
+
+@media (max-width: 1050px) {
+    .loans-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .loans-page {
+        padding: 24px 18px;
+    }
+
+    .loans-heading h1 {
+        font-size: 28px;
+    }
+
+    .loans-tabs {
+        gap: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .loan-dates {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

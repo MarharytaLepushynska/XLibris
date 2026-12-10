@@ -7,6 +7,7 @@ import {Catalog} from './features/books/Catalog'
 import {ProfilePage} from './features/profile/ProfilePage'
 import {UsersPage} from './features/users/UserPage'
 import {NotificationsPage} from './features/notifications/NotificationsPage'
+import {LoansPage} from './features/loans/LoansPage'
 import {useNotifications} from './features/notifications/useNotifications'
 import {AppLayout} from './features/components/AppLayout'
 import {ApiError} from './api/client'
@@ -17,7 +18,7 @@ import {
 } from './features/profile/api'
 import './styles.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans'
 type ThemeMode = 'light' | 'dark'
 type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
 type MyProfile = Awaited<ReturnType<typeof getMyProfile>>
@@ -271,7 +272,7 @@ function App() {
         && hasRole(session.accessToken, 'USER')
     
     const activeScreen = (screen === 'users' && !canOpenUsers)
-        || (screen === 'requests' && !canOpenRequests)
+        || ((screen === 'requests'  || screen === 'loans') && !canOpenRequests)
             ? 'catalog'
             : screen
 
@@ -300,6 +301,7 @@ function App() {
                 canOpenRequests={canOpenRequests}
                 onRequests={() => setScreen('requests')}
                 onNotifications={() => setScreen('notifications')}
+                onLoans={() => setScreen('loans')}
                 unreadCount={notificationsState.unreadCount}
             >
                 {activeScreen === 'catalog' && (
@@ -331,6 +333,13 @@ function App() {
 
                 {activeScreen === 'requests' && (
                     <RequestsPage
+                        accessToken={session.accessToken}
+                        onUnauthorized={endExpiredSession}
+                    />
+                )}
+
+                {activeScreen === 'loans' && (
+                    <LoansPage
                         accessToken={session.accessToken}
                         onUnauthorized={endExpiredSession}
                     />

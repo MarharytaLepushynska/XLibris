@@ -6,7 +6,7 @@ import { getMyProfile } from '../profile/api'
 import { ApiError } from '../../api/client'
 import './AppLayout.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans'
 
 type Props = {
     children: ReactNode
@@ -20,6 +20,7 @@ type Props = {
     canOpenRequests: boolean
     onRequests: () => void
     onNotifications: () => void
+    onLoans: () => void
     unreadCount: number
 }
 
@@ -40,6 +41,7 @@ export function AppLayout({
                               canOpenRequests,
                               onRequests,
                               onNotifications,
+                              onLoans,
                               unreadCount,
                           }: Props) {
     const [profile, setProfile] = useState<SidebarProfile>({
@@ -174,14 +176,55 @@ export function AppLayout({
                         </button>
 
                         {canOpenRequests && (
-                            <button
-                                className={`app-nav-link ${activeScreen === 'requests' ? 'active' : ''}`}
-                                type="button"
-                                onClick={onRequests}
-                                aria-current={activeScreen === 'requests' ? 'page' : undefined}
-                            >
-                                Запити
-                            </button>
+                            <>
+                                <button
+                                    className={`app-nav-link ${activeScreen === 'requests' ? 'active' : ''}`}
+                                    type="button"
+                                    onClick={onRequests}
+                                    aria-current={activeScreen === 'requests' ? 'page' : undefined}
+                                >
+                                    <span className="app-nav-icon" aria-hidden="true">
+                                        <svg
+                                            width="21"
+                                            height="21"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.7"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <path d="M4 13h4l2 3h4l2-3h4" />
+                                            <path d="M6 5h12l2 8v6H4v-6z" />
+                                        </svg>
+                                    </span>
+                                    Запити
+                                </button>
+
+                                <button
+                                    className={`app-nav-link ${activeScreen === 'loans' ? 'active' : ''}`}
+                                    type="button"
+                                    onClick={onLoans}
+                                    aria-current={activeScreen === 'loans' ? 'page' : undefined}
+                                >
+                                    <span className="app-nav-icon" aria-hidden="true">
+                                        <svg
+                                            width="21"
+                                            height="21"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.7"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <path d="M4 8h14l-3-3" />
+                                            <path d="M20 16H6l3 3" />
+                                        </svg>
+                                    </span>
+                                    Позики
+                                </button>
+                            </>
                         )}
 
                         <button
