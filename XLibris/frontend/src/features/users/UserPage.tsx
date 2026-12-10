@@ -252,11 +252,10 @@ export function UsersPage({accessToken, onUnauthorized}: Props) {
                                 </div>
 
                                 <div>
-                                    <dt>Прострочень</dt>
+                                    <dt>Прострочення</dt>
                                     <dd className={user.overdueReturnsCount > 0 ? 'user-overdue' : undefined}>
                                         {user.overdueReturnsCount}
                                     </dd>
-                                    <small>повернень</small>
                                 </div>
                             </dl>
 
