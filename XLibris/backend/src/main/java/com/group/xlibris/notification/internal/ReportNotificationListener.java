@@ -8,6 +8,7 @@ import com.group.xlibris.report.ReportResolvedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
+import com.group.xlibris.report.ReportAction;
 
 @Component
 @RequiredArgsConstructor
@@ -21,8 +22,8 @@ public class ReportNotificationListener {
         notificationService.createSystemNotification(
                 event.reporterId(),
                 NotificationType.REPORT_STATUS_CHANGED,
-                "Thank you! Your report \"" + event.title()
-                + "\" has been created and is awaiting moderation"
+                "Вашу скаргу «" + event.title()
+                + "» прийнято. Очікуйте на розгляд модератором"
         );
     }
 
@@ -32,21 +33,21 @@ public class ReportNotificationListener {
         String comment = event.moderatorComment() == null
                          || event.moderatorComment().isBlank()
                 ? ""
-                : ". Moderator comment: " + event.moderatorComment();
+                : ". Коментар модератора: " + event.moderatorComment();
 
         notificationService.createSystemNotification(
                 event.reporterId(),
                 NotificationType.REPORT_STATUS_CHANGED,
-                "Your report has been resolved. Verdict: "
-                + event.verdict()
+                "Вашу скаргу розглянуто. Рішення: "
+                + translateVerdict(event.verdict())
                 + comment
         );
 
         notificationService.createSystemNotification(
                 event.targetUserId(),
                 NotificationType.REPORT_STATUS_CHANGED,
-                "A report concerning you has been resolved. Verdict: "
-                + event.verdict()
+                "Скаргу щодо вас розглянуто. Рішення: "
+                + translateVerdict(event.verdict())
                 + comment
         );
     }
@@ -57,13 +58,25 @@ public class ReportNotificationListener {
         String reason = event.reason() == null
                         || event.reason().isBlank()
                 ? ""
-                : ". Reason: " + event.reason();
+                : ". Причина: " + event.reason();
 
         notificationService.createSystemNotification(
                 event.reporterId(),
                 NotificationType.REPORT_STATUS_CHANGED,
-                "Your report has been rejected"
+                "Вашу скаргу відхилено"
                 + reason
         );
+    }
+    private String translateVerdict(ReportAction verdict) {
+        if (verdict == null) {
+            return "Не визначено";
+        }
+
+        return switch (verdict) {
+            case NONE -> "Без застосування санкцій";
+            case WARNING -> "Попередження";
+            case RATING_PENALTY -> "Зниження рейтингу";
+            case TEMPORARY_BAN -> "Тимчасове блокування";
+        };
     }
 }

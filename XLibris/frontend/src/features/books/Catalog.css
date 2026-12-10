@@ -1,3 +1,4 @@
+
 .catalog-layout {
   display: block;
   width: 100%;
@@ -169,8 +170,8 @@
 }
 
 .status-available { color: var(--available); }
-.status-borrowed  { color: var(--accent); }
-.status-blocked   { color: var(--muted); }
+.status-borrowed { color: var(--accent); }
+.status-blocked { color: var(--muted); }
 
 .catalog-book-description {
   display: -webkit-box;
@@ -398,19 +399,24 @@
   }
 }
 
-
 .book-borrow {
   padding: 10px 16px;
-  border: 1px solid #d4a8af;
+  border: 1px solid var(--accent);
   border-radius: var(--control-radius);
-  background: #f4e5e8;
-  color: #703b43;
+  background: var(--accent);
+  color: #fffaf4;
   font-weight: 700;
   cursor: pointer;
+  transition:
+          background-color 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.2s ease;
 }
 
 .book-borrow:hover:not(:disabled) {
-  background: #ecd4da;
+  border-color: var(--accent-hover);
+  background: var(--accent-hover);
+  transform: translateY(-1px);
 }
 
 .book-borrow:focus-visible {

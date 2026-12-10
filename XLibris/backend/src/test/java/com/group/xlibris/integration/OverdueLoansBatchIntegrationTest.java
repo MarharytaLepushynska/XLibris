@@ -118,7 +118,7 @@ class OverdueLoansBatchIntegrationTest {
                 JOIN users u ON u.id = n.user_id
                 WHERE u.email = ?
                 AND n.message LIKE
-                    'Your book loan is overdue.%'
+                    'Термін повернення книги минув.%'
                 """, Integer.class, RENTER_EMAIL);
     }
 

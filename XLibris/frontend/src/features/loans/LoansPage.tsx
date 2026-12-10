@@ -1,3 +1,4 @@
+
 import {useEffect, useState} from 'react'
 import {ApiError} from '../../api/client'
 import {getMyLoans, returnLoan, type LoanCard, type LoanStatus} from './api'
@@ -27,7 +28,7 @@ const icons = {
 
 const date = new Intl.DateTimeFormat('uk-UA', {dateStyle: 'medium'})
 
-function Icon({name, size = 18}: { name: keyof typeof icons; size?: number }) {
+function Icon({name, size = 18}: {name: keyof typeof icons; size?: number}) {
     return (
         <svg
             width={size}
@@ -179,9 +180,18 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
                 {visible.map(loan => (
                     <article className="loan-card" key={loan.id} data-status={loan.status}>
                         <header className="loan-person">
-              <span className="loan-avatar" aria-hidden="true">
-                {initials(loan.personName)}
-              </span>
+                            <span className="loan-avatar" aria-hidden="true">
+                                {loan.personPhotoUrl ? (
+                                    <img
+                                        src={loan.personPhotoUrl}
+                                        alt=""
+                                        loading="lazy"
+                                    />
+                                ) : (
+                                    initials(loan.personName)
+                                )}
+                            </span>
+
                             <div>
                                 <strong>{loan.personName}</strong>
                                 <p>{loan.incoming ? 'Орендар' : 'Власник'}</p>
@@ -191,8 +201,8 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
                         <div className="loan-book">
                             <h2>{loan.bookTitle}</h2>
                             <span className="loan-status" data-status={loan.status}>
-                {statusLabels[loan.status]}
-              </span>
+                                {statusLabels[loan.status]}
+                            </span>
                         </div>
 
                         <dl className="loan-dates">

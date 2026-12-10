@@ -1,3 +1,33 @@
+
+/* Основна сторінка */
+
+.catalog-main {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: clamp(24px, 3vw, 48px);
+  color: var(--text);
+}
+
+.catalog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.catalog-heading h1 {
+  margin: 0;
+  color: var(--text);
+  font: 700 34px/1.2 var(--font-heading);
+}
+
+/* Навігація */
+
 .requests-nav-button {
   padding: 13px 18px;
   border: 0;
@@ -13,21 +43,33 @@
   background: rgb(255 255 255 / 10%);
 }
 
+/* Вкладки */
+
 .requests-tabs {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 28px;
   margin-bottom: 24px;
   border-bottom: 1px solid var(--divider);
 }
 
 .requests-tabs button {
-  padding: 10px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 2px;
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--muted);
+  font: inherit;
   font-weight: 700;
   cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.requests-tabs button:hover {
+  color: var(--text);
 }
 
 .requests-tabs button[aria-pressed="true"] {
@@ -37,7 +79,11 @@
 
 .requests-tabs span,
 .request-status {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  box-sizing: border-box;
   padding: 3px 8px;
   border-radius: 20px;
   background: var(--badge-bg);
@@ -46,18 +92,38 @@
   font-weight: 700;
 }
 
-.requests-tabs span {
-  margin-left: 4px;
+.requests-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
+
+/* Повідомлення про відсутність запитів */
+
+.requests-empty {
+  margin: 0;
+  padding: 28px 24px;
+  border: 1px dashed var(--divider);
+  border-radius: 18px;
+  background: var(--card-bg);
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Сітка запитів */
 
 .requests-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 18px;
 }
 
 .request-card {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  box-sizing: border-box;
   padding: 20px;
   border: 1px solid var(--divider);
   border-radius: 20px;
@@ -66,29 +132,51 @@
   overflow-wrap: anywhere;
 }
 
+/* Користувач та його аватарка */
+
 .request-person {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr) auto;
   gap: 14px;
-  align-items: start;
+  align-items: center;
+  min-width: 0;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--divider);
 }
 
 .request-avatar {
   display: grid;
+  width: 54px;
   height: 54px;
+  flex-shrink: 0;
   place-items: center;
-  border-radius: 14px;
-  background: var(--accent);
-  color: var(--card-bg);
-  font: 700 20px var(--font-heading);
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: 50%;
+  background: var(--soft-bg);
+  color: var(--accent);
+  font: 700 18px var(--font-heading);
+}
+
+.request-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.request-person > div {
+  min-width: 0;
 }
 
 .request-person strong,
 .request-book h2 {
   color: var(--text);
   font: 700 19px/1.3 var(--font-heading);
+}
+
+.request-person strong {
+  overflow-wrap: anywhere;
 }
 
 .request-card p {
@@ -99,11 +187,15 @@
 }
 
 .request-person time {
+  align-self: start;
   margin-top: 2px;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.4;
+  white-space: nowrap;
 }
+
+/* Інформація про книгу */
 
 .request-book {
   display: flex;
@@ -115,7 +207,9 @@
 }
 
 .request-book h2 {
+  min-width: 0;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .request-status[data-status="APPROVED"],
@@ -130,6 +224,8 @@
   color: var(--accent);
 }
 
+/* Кнопки дій */
+
 .request-actions {
   display: flex;
   flex-wrap: wrap;
@@ -139,16 +235,28 @@
 
 .request-actions > button {
   flex: 1 1 145px;
+  min-width: 0;
   padding: 10px 12px;
 }
 
 .request-secondary {
-  border: 1px solid #d4a8af;
+  border: 1px solid var(--border);
   border-radius: var(--control-radius);
-  background: #f4e5e8;
-  color: var(--accent);
+  background: var(--soft-bg);
+  color: var(--text);
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.request-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--badge-bg);
+}
+
+.request-secondary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .request-secondary:disabled {
@@ -162,10 +270,14 @@
   border-top: 1px solid var(--divider);
 }
 
+/* Сповіщення */
+
 .request-toast {
   cursor: pointer;
   text-align: left;
 }
+
+/* Адаптивність */
 
 @media (max-width: 1050px) {
   .requests-grid {
@@ -173,12 +285,33 @@
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 768px) {
+  .catalog-main {
+    padding: 24px 18px;
+  }
+
+  .catalog-heading h1 {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 520px) {
   .request-person {
-    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .request-avatar {
+    width: 48px;
+    height: 48px;
   }
 
   .request-person time {
     grid-column: 2;
+    white-space: normal;
+  }
+
+  .request-actions > button {
+    flex-basis: 100%;
   }
 }

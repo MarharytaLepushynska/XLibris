@@ -1,5 +1,6 @@
 package com.group.xlibris.report.service;
 
+import com.group.xlibris.book.Book;
 import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.loan.dto.LoanResponse;
 import com.group.xlibris.loan.LoanStatus;
@@ -175,6 +176,11 @@ class ReportServiceImplTest {
         Loan loan = mock(Loan.class);
 
         when(loan.getId()).thenReturn(loanId);
+
+        Book book = mock(Book.class);
+        when(book.getTitle()).thenReturn("Test Book");
+        when(loan.getBook()).thenReturn(book);
+
         when(loanService.getLoanById(loanId)).thenReturn(mockLoanResponse);
         when(loanService.getLoanReferenceById(loanId)).thenReturn(loan);
         when(userService.getUserReferenceById(ownerId)).thenReturn(owner);

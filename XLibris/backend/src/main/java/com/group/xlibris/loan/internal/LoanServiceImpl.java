@@ -15,6 +15,7 @@ import com.group.xlibris.user.User;
 import com.group.xlibris.user.UserService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -78,6 +79,7 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    @Transactional
     @AuditAction("LOAN_CREATE")
     public LoanResponse createLoan(CreateLoanCommand command) {
         Book bookProxy = bookService.getBookReferenceById(command.bookId());
@@ -103,6 +105,7 @@ public class LoanServiceImpl implements LoanService {
     }
 
     @Override
+    @Transactional
     @AuditAction("LOAN_RETURN")
     public LoanResponse returnLoan(UUID id, UUID currentUserId) {
         Loan loan = loanRepository.findById(id)

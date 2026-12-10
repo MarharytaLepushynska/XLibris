@@ -1,3 +1,4 @@
+
 .loans-page {
     max-width: 1200px;
     margin: 0 auto;
@@ -158,12 +159,23 @@
 
 .loan-avatar {
     display: grid;
+    width: 54px;
     height: 54px;
+    flex-shrink: 0;
     place-items: center;
-    border-radius: 14px;
-    background: var(--accent);
-    color: var(--card-bg);
-    font: 700 20px var(--font-heading);
+    overflow: hidden;
+    border: 1px solid var(--divider);
+    border-radius: 50%;
+    background: var(--soft-bg);
+    color: var(--accent);
+    font: 700 18px var(--font-heading);
+}
+
+.loan-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .loan-person strong,

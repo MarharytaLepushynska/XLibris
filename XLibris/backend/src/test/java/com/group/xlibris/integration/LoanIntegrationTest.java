@@ -57,10 +57,14 @@ class LoanIntegrationTest {
     UserDetailsService userDetailsService;
 
     private UUID createUser() {
+        return createUser(Role.USER);
+    }
+
+    private UUID createUser(Role role) {
         UUID id = UUID.randomUUID();
         User user = new User(id, "Loan Test", "Kyiv",
                 null, id + "@test.local", "000", Instant.now(),
-                Role.USER, "test", 0.0, 0.0,
+                role, "test", 0.0, 0.0,
                 0, 0, 0);
         userRepository.saveAndFlush(user);
         return id;
@@ -128,12 +132,13 @@ class LoanIntegrationTest {
         UUID bookId = createBook(ownerId, BookStatus.AVAILABLE);
 
         String token = generateToken(renterId);
+        String adminToken = generateToken(createUser(Role.ADMIN));
 
         String json = loanJson(bookId, ownerId, renterId,
                 Instant.now().plus(Duration.ofDays(7)));
 
         String response = mvc.perform(post("/api/loans")
-                        .header("Authorization", "Bearer " + token)
+                        .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andDo(print())
@@ -174,7 +179,7 @@ class LoanIntegrationTest {
                 .andExpect(jsonPath("$.status").value("ACTIVE"));
 
         mvc.perform(get("/api/loans")
-                        .header("Authorization", "Bearer " + token)
+                        .header("Authorization", "Bearer " + adminToken)
                         .param("renterId", renterId.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
@@ -191,7 +196,7 @@ class LoanIntegrationTest {
         createLoan(activeBookId, ownerId, renterId, Instant.now().plus(Duration.ofDays(5)), null);
         UUID overdueLoanId = createLoan(overdueBookId, ownerId, renterId, Instant.now().minus(Duration.ofHours(2)), null);
 
-        String token = generateToken(renterId);
+        String token = generateToken(createUser(Role.MODERATOR));
         mvc.perform(get("/api/loans")
                         .header("Authorization", "Bearer " + token)
                         .param("ownerId", ownerId.toString())
@@ -212,7 +217,7 @@ class LoanIntegrationTest {
         UUID bookId = createBook(ownerId, BookStatus.BORROWED);
         UUID loanId = createLoan(bookId, ownerId, renterId, Instant.now().plus(Duration.ofDays(5)), null);
 
-        String token = generateToken(renterId);
+        String token = generateToken(ownerId);
         mvc.perform(patch("/api/loans/{id}/return", loanId)
                         .header("Authorization", "Bearer " + token))
                 .andDo(print())
@@ -252,7 +257,7 @@ class LoanIntegrationTest {
         UUID bookId = createBook(ownerId, BookStatus.AVAILABLE);
         UUID loanId = createLoan(bookId, ownerId, renterId, Instant.now().plus(Duration.ofDays(5)), Instant.now());
 
-        String token = generateToken(renterId);
+        String token = generateToken(ownerId);
         mvc.perform(patch("/api/loans/{id}/return", loanId)
                         .header("Authorization", "Bearer " + token))
                 .andDo(print())
@@ -266,7 +271,7 @@ class LoanIntegrationTest {
         UUID bookId = createBook(ownerId, BookStatus.BORROWED);
         UUID loanId = createLoan(bookId, ownerId, renterId, Instant.now().plus(Duration.ofDays(5)), null);
 
-        String token = generateToken(ownerId);
+        String token = generateToken(createUser(Role.ADMIN));
         assertThat(countLoansByOwner(ownerId)).isEqualTo(1);
 
         mvc.perform(delete("/api/loans/{id}", loanId)
@@ -283,7 +288,7 @@ class LoanIntegrationTest {
         UUID renterId = createUser();
         UUID bookId = createBook(ownerId, BookStatus.AVAILABLE);
 
-        String token = generateToken(renterId);
+        String token = generateToken(createUser(Role.ADMIN));
 
         String json = loanJson(bookId, ownerId, renterId, Instant.now().minus(Duration.ofDays(1)));
 
@@ -301,7 +306,7 @@ class LoanIntegrationTest {
         UUID ownerId = createUser();
         UUID bookId = createBook(ownerId, BookStatus.AVAILABLE);
 
-        String token = generateToken(ownerId);
+        String token = generateToken(createUser(Role.ADMIN));
         String json = loanJson(bookId, ownerId, ownerId, Instant.now().plus(Duration.ofDays(7)));
 
         mvc.perform(post("/api/loans")

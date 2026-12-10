@@ -8,6 +8,7 @@ export type NotificationType =
     | 'LOAN_STATUS_CHANGED'
     | 'REPORT_STATUS_CHANGED'
     | 'FEEDBACK_REQUESTED'
+    | 'FEEDBACK_RECEIVED'
 
 export type NotificationResponse = {
     id: string

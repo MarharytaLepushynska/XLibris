@@ -84,6 +84,7 @@ function App() {
     const [theme, setTheme] = useState<ThemeMode>('light')
     const [palette, setPalette] = useState<Palette>('latte')
     const [myProfile, setMyProfile] = useState<MyProfile | null>(null)
+    const [feedbackInitialTab, setFeedbackInitialTab] = useState<'pending' | 'received'>('pending')
 
     const [preferencesLoading, setPreferencesLoading] = useState(true)
     const [preferencesError, setPreferencesError] = useState('')
@@ -304,7 +305,8 @@ function App() {
                 onNotifications={() => setScreen('notifications')}
                 onLoans={() => setScreen('loans')}
                 unreadCount={notificationsState.unreadCount}
-                onFeedback={() => setScreen('feedback')}
+                onFeedback={() => {setFeedbackInitialTab('pending')
+                    setScreen('feedback')}}
             >
                 {activeScreen === 'catalog' && (
                     <Catalog
@@ -357,12 +359,17 @@ function App() {
                 {activeScreen === 'notifications' && (
                     <NotificationsPage
                         notificationsState={notificationsState}
+                        onOpenFeedback={tab => {
+                            setFeedbackInitialTab(tab)
+                            setScreen('feedback')
+                        }}
                     />
                 )}
                 {activeScreen === 'feedback' && (
                     <FeedbackPage
                         accessToken={session.accessToken}
                         onUnauthorized={endExpiredSession}
+                        initialTab={feedbackInitialTab}
                     />
                 )}
             </AppLayout>

@@ -14,7 +14,8 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
     @Query("SELECT r FROM Report r " +
             "JOIN FETCH r.reporter " +
             "JOIN FETCH r.targetUser " +
-            "LEFT JOIN FETCH r.loan " +
+            "LEFT JOIN FETCH r.loan l " +
+            "LEFT JOIN FETCH l.book " +
             "WHERE (:status IS NULL OR r.status = :status) AND " +
             "(:loanId IS NULL OR r.loan.id = :loanId) AND " +
             "(:reporterId IS NULL OR r.reporter.id = :reporterId) AND " +
