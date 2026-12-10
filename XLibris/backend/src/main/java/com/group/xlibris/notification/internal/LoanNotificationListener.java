@@ -8,45 +8,54 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+
 @Component
 @RequiredArgsConstructor
 public class LoanNotificationListener {
 
     private final NotificationService notificationService;
 
+    private static final DateTimeFormatter DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                    .withZone(ZoneId.of("Europe/Kyiv"));
+
     @ApplicationModuleListener
     public void handleLoanCreated(LoanCreatedEvent event) {
+
+        String returnDate =
+                DATE_FORMATTER.format(event.expectedReturnDate());
 
         notificationService.createSystemNotification(
                 event.renterId(),
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Loan created. Expected return date: "
-                + event.expectedReturnDate()
+                "Ви отримали книгу. Повернути до " + returnDate
         );
 
         notificationService.createSystemNotification(
                 event.ownerId(),
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Your book has been loaned. Expected return date: "
-                + event.expectedReturnDate()
+                "Вашу книгу позичено. Повернення до " + returnDate
         );
     }
 
     @ApplicationModuleListener
     public void handleLoanReturned(LoanReturnedEvent event) {
 
+        String returnDate =
+                DATE_FORMATTER.format(event.returnDate());
+
         notificationService.createSystemNotification(
                 event.renterId(),
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Loan completed. Book returned on: "
-                + event.returnDate()
+                "Ви повернули книгу " + returnDate
         );
 
         notificationService.createSystemNotification(
                 event.ownerId(),
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Your book was returned on: "
-                + event.returnDate()
+                "Вашу книгу повернено " + returnDate
         );
     }
 }

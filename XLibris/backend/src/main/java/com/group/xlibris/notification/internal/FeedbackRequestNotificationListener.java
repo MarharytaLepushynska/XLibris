@@ -19,13 +19,13 @@ public class FeedbackRequestNotificationListener {
         notificationService.createSystemNotification(
                 event.renterId(),
                 NotificationType.FEEDBACK_REQUESTED,
-                "The loan has been completed. Please leave feedback for the book owner."
+                "Книгу повернено. Залиште відгук про власника книги"
         );
 
         notificationService.createSystemNotification(
                 event.ownerId(),
                 NotificationType.FEEDBACK_REQUESTED,
-                "The loan has been completed. Please leave feedback for the renter."
+                "Книгу повернено. Залиште відгук про позичальника"
         );
     }
 }

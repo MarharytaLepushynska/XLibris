@@ -5,6 +5,7 @@ import './NotificationsPage.css'
 
 type Props = {
     notificationsState: ReturnType<typeof useNotifications>
+    onOpenFeedback: (tab: 'pending' | 'received') => void
 }
 
 type ReadFilter = 'all' | 'unread' | 'read'
@@ -13,10 +14,22 @@ const typeLabels: Record<NotificationType, string> = {
     BOOK_REQUEST_CREATED: 'Новий запит на книгу',
     BOOK_REQUEST_STATUS_CHANGED: 'Зміна статусу запиту',
     WAITLIST_POSITION_CHANGED: 'Зміна позиції в черзі',
-    LOAN_DEADLINE_APPROACHING: 'Наближається термін повернення',
+    LOAN_DEADLINE_APPROACHING: 'Нагадування про повернення',
     LOAN_STATUS_CHANGED: 'Зміна статусу позики',
     REPORT_STATUS_CHANGED: 'Зміна статусу скарги',
     FEEDBACK_REQUESTED: 'Залиште відгук',
+    FEEDBACK_RECEIVED: 'Новий відгук',
+}
+
+const filterLabels: Record<NotificationType, string> = {
+    BOOK_REQUEST_CREATED: 'Нові запити',
+    BOOK_REQUEST_STATUS_CHANGED: 'Статус запитів',
+    WAITLIST_POSITION_CHANGED: 'Черга на книгу',
+    LOAN_DEADLINE_APPROACHING: 'Нагадування про повернення',
+    LOAN_STATUS_CHANGED: 'Статус позик',
+    REPORT_STATUS_CHANGED: 'Статус скарг',
+    FEEDBACK_REQUESTED: 'Нагадування про відгуки',
+    FEEDBACK_RECEIVED: 'Отримані відгуки',
 }
 
 const typeIcons: Record<NotificationType, string> = {
@@ -30,12 +43,102 @@ const typeIcons: Record<NotificationType, string> = {
         'M5 21V4 M5 4h14l-3 5 3 5H5',
     FEEDBACK_REQUESTED:
         'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2 7.5 14 3 9.6l6.2-.9z',
+    FEEDBACK_RECEIVED:
+        'M20 15a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z M8 8h8 M8 12h5',
 }
 
 const dateFormatter = new Intl.DateTimeFormat('uk-UA', {
     dateStyle: 'medium',
     timeStyle: 'short',
 })
+
+function translateMessage(message: string): string {
+    const formatDate = (value: string) => {
+        value = value.replace('. Please return the book.', '').trim()
+        const date = new Date(value)
+
+        if (value.includes('T') && !Number.isNaN(date.getTime())) {
+            return date.toLocaleDateString('uk-UA', {
+                timeZone: 'Europe/Kyiv',
+            })
+        }
+
+        return value.slice(0, 10).split('-').reverse().join('.')
+    }
+
+    const prefixes = [
+        {
+            english: 'Loan created. Expected return date: ',
+            ukrainian: 'Ви отримали книгу. Повернути до ',
+        },
+        {
+            english: 'Your book has been loaned. Expected return date: ',
+            ukrainian: 'Вашу книгу позичено. Повернення до ',
+        },
+        {
+            english: 'Loan completed. Book returned on: ',
+            ukrainian: 'Ви повернули книгу ',
+        },
+        {
+            english: 'Your book was returned on: ',
+            ukrainian: 'Вашу книгу повернено ',
+        },
+        {
+            english: 'Your book loan is overdue. Expected return date: ',
+            ukrainian: 'Термін повернення книги минув. Повернути потрібно було до ',
+        },
+    ]
+
+    for (const item of prefixes) {
+        if (message.startsWith(item.english)) {
+            const date = message.slice(item.english.length).trim()
+
+            return item.ukrainian + formatDate(date)
+        }
+    }
+
+    if (message ===
+        'The loan has been completed. Please leave feedback for the book owner.') {
+        return 'Книгу повернено. Залиште відгук про власника книги'
+    }
+
+    if (message ===
+        'The loan has been completed. Please leave feedback for the renter.') {
+        return 'Книгу повернено. Залиште відгук про позичальника'
+    }
+
+    if (
+        message.startsWith('Thank you! Your report "')
+        || message.startsWith('Your report has been resolved')
+        || message.startsWith('A report concerning you has been resolved')
+        || message.startsWith('Your report has been rejected')
+    ) {
+        return message
+            .replace(
+                /^Thank you! Your report "(.*?)" has been created and is awaiting moderation$/,
+                'Вашу скаргу «$1» прийнято. Очікуйте на розгляд модератором',
+            )
+            .replace(
+                'Your report has been resolved. Verdict: ',
+                'Вашу скаргу розглянуто. Рішення: ',
+            )
+            .replace(
+                'A report concerning you has been resolved. Verdict: ',
+                'Скаргу щодо вас розглянуто. Рішення: ',
+            )
+            .replace(
+                'Your report has been rejected',
+                'Вашу скаргу відхилено',
+            )
+            .replace('Рішення: NONE', 'Рішення: Без застосування санкцій')
+            .replace('Рішення: WARNING', 'Рішення: Попередження')
+            .replace('Рішення: RATING_PENALTY', 'Рішення: Зниження рейтингу')
+            .replace('Рішення: TEMPORARY_BAN', 'Рішення: Тимчасове блокування')
+            .replace('Moderator comment: ', 'Коментар модератора: ')
+            .replace('Reason: ', 'Причина: ')
+    }
+    return message
+}
 
 function NotificationIcon({ type }: { type: NotificationType }) {
     return (
@@ -57,6 +160,7 @@ function NotificationIcon({ type }: { type: NotificationType }) {
 
 export function NotificationsPage({
                                       notificationsState,
+                                      onOpenFeedback,
                                   }: Props) {
     const {
         notifications,
@@ -106,7 +210,7 @@ export function NotificationsPage({
         label: string
     }[] = [
         { value: 'all', label: 'Усі типи' },
-        ...Object.entries(typeLabels).map(([value, label]) => ({
+        ...Object.entries(filterLabels).map(([value, label]) => ({
             value: value as NotificationType,
             label,
         })),
@@ -137,7 +241,7 @@ export function NotificationsPage({
                 <div>
                     <h1>Сповіщення</h1>
                     <p>
-                        Будьте в курсі подій вашої бібліотеки.
+                        Будьте в курсі подій вашої бібліотеки
                     </p>
                 </div>
 
@@ -219,9 +323,9 @@ export function NotificationsPage({
                         </svg>
 
                         <span className="notifications-dropdown-label">
-            {typeFilter === 'all'
-                ? 'Усі типи'
-                : typeLabels[typeFilter]}
+           {typeFilter === 'all'
+               ? 'Усі типи'
+               : filterLabels[typeFilter]}
         </span>
 
                         <svg
@@ -387,7 +491,31 @@ export function NotificationsPage({
                             <p className="notification-message">
                                 {notification.message}
                             </p>
+                            {(notification.type === 'FEEDBACK_REQUESTED'
+                                || notification.type === 'FEEDBACK_RECEIVED') && (
+                                <div>
+                                    <button
+                                        type="button"
+                                        className="notifications-secondary"
+                                        disabled={isUpdating}
+                                        onClick={async () => {
+                                            if (!notification.read) {
+                                                await markAsRead(notification.id)
+                                            }
 
+                                            onOpenFeedback(
+                                                notification.type === 'FEEDBACK_RECEIVED'
+                                                    ? 'received'
+                                                    : 'pending'
+                                            )
+                                        }}
+                                    >
+                                        {notification.type === 'FEEDBACK_RECEIVED'
+                                            ? 'Переглянути відгук'
+                                            : 'Залишити відгук'}
+                                    </button>
+                                </div>
+                            )}
                             <div className="notification-actions">
                                 {!notification.read ? (
                                     <button

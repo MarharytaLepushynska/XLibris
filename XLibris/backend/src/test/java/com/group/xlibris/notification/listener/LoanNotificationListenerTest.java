@@ -11,12 +11,18 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class LoanNotificationListenerTest {
+
+    private static final DateTimeFormatter DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("dd.MM.yyyy")
+                    .withZone(ZoneId.of("Europe/Kyiv"));
 
     @Mock
     private NotificationService notificationService;
@@ -46,15 +52,15 @@ class LoanNotificationListenerTest {
         verify(notificationService).createSystemNotification(
                 renterId,
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Loan created. Expected return date: "
-                + expectedReturnDate
+                "Ви отримали книгу. Повернути до "
+                + DATE_FORMATTER.format(expectedReturnDate)
         );
 
         verify(notificationService).createSystemNotification(
                 ownerId,
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Your book has been loaned. Expected return date: "
-                + expectedReturnDate
+                "Вашу книгу позичено. Повернення до "
+                + DATE_FORMATTER.format(expectedReturnDate)
         );
     }
 
@@ -82,15 +88,15 @@ class LoanNotificationListenerTest {
         verify(notificationService).createSystemNotification(
                 renterId,
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Loan completed. Book returned on: "
-                + returnDate
+                "Ви повернули книгу "
+                + DATE_FORMATTER.format(returnDate)
         );
 
         verify(notificationService).createSystemNotification(
                 ownerId,
                 NotificationType.LOAN_STATUS_CHANGED,
-                "Your book was returned on: "
-                + returnDate
+                "Вашу книгу повернено "
+                + DATE_FORMATTER.format(returnDate)
         );
     }
 }

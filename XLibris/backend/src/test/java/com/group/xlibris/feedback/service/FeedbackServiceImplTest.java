@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.time.Instant;
 import java.util.List;
@@ -43,6 +44,9 @@ class FeedbackServiceImplTest {
     @Mock
     private UserService userService;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private FeedbackServiceImpl feedbackService;
 
     private UUID feedbackId;
@@ -56,7 +60,8 @@ class FeedbackServiceImplTest {
         feedbackService = new FeedbackServiceImpl(
                 feedbackRepository,
                 loanService,
-                userService
+                userService,
+                eventPublisher
         );
 
         feedbackId = UUID.randomUUID();

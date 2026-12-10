@@ -22,6 +22,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 import javax.sql.DataSource;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 @Configuration
@@ -66,16 +68,23 @@ public class OverdueLoansBatchConfig {
     }
 
     @Bean
-    public ItemProcessor<OverdueLoanItem, OverdueLoanItem.Reminder>
-    overdueLoanProcessor() {
+    public ItemProcessor<OverdueLoanItem, OverdueLoanItem.Reminder> overdueLoanProcessor() {
 
-        return loan -> new OverdueLoanItem.Reminder(
-                loan.loanId(),
-                loan.reminderId(),
-                "Your book loan is overdue. Expected return date: "
-                + loan.dueDate()
-                + ". Please return the book."
-        );
+        return loan -> {
+
+            String dueDate = LocalDate
+                    .parse(loan.dueDate().substring(0, 10))
+                    .format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+
+            return new OverdueLoanItem.Reminder(
+                    loan.loanId(),
+                    loan.reminderId(),
+                    "Термін повернення книги минув. "
+                    + "Повернути книгу потрібно було до "
+                    + dueDate
+                    + ". Будь ласка, поверніть книгу"
+            );
+        };
     }
 
     @Bean

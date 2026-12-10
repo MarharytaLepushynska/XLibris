@@ -15,6 +15,8 @@ import com.group.xlibris.user.User;
 import com.group.xlibris.user.UserService;
 import com.group.xlibris.feedback.dto.PendingFeedbackResponse;
 import com.group.xlibris.loan.dto.LoanResponse;
+import com.group.xlibris.feedback.FeedbackCreatedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
@@ -32,20 +34,24 @@ public class FeedbackServiceImpl implements FeedbackService {
     private final FeedbackRepository feedbackRepository;
     private final LoanService loanService;
     private final UserService userService;
+    private final ApplicationEventPublisher eventPublisher;
 
     private static final Logger log = LoggerFactory.getLogger(FeedbackServiceImpl.class);
 
     public FeedbackServiceImpl(
             FeedbackRepository feedbackRepository,
             LoanService loanService,
-            UserService userService
+            UserService userService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.feedbackRepository = feedbackRepository;
         this.loanService = loanService;
         this.userService = userService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
+    @Transactional
     public FeedbackResponse create(FeedbackRequest request) {
 
         if (request.reviewerId().equals(request.reviewedUserId())) {
@@ -100,6 +106,13 @@ public class FeedbackServiceImpl implements FeedbackService {
         );
 
         Feedback savedFeedback = feedbackRepository.save(feedback);
+
+        eventPublisher.publishEvent(new FeedbackCreatedEvent(
+                savedFeedback.getId(),
+                request.reviewerId(),
+                request.reviewedUserId(),
+                request.rating()
+        ));
 
         log.info("Feedback with id={} was created", savedFeedback.getId());
 

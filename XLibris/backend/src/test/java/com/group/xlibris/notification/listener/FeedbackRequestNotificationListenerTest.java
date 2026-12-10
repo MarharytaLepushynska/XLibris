@@ -45,13 +45,13 @@ class FeedbackRequestNotificationListenerTest {
         verify(notificationService).createSystemNotification(
                 renterId,
                 NotificationType.FEEDBACK_REQUESTED,
-                "The loan has been completed. Please leave feedback for the book owner."
+                "Книгу повернено. Залиште відгук про власника книги"
         );
 
         verify(notificationService).createSystemNotification(
                 ownerId,
                 NotificationType.FEEDBACK_REQUESTED,
-                "The loan has been completed. Please leave feedback for the renter."
+                "Книгу повернено. Залиште відгук про позичальника"
         );
 
         verifyNoMoreInteractions(notificationService);

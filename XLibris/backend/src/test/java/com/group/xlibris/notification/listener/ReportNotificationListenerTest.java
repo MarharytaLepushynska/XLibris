@@ -48,7 +48,7 @@ class ReportNotificationListenerTest {
         verify(notificationService).createSystemNotification(
                 reporterId,
                 NotificationType.REPORT_STATUS_CHANGED,
-                "Thank you! Your report \"Inappropriate behaviour\" has been created and is awaiting moderation"
+                "Вашу скаргу «Inappropriate behaviour» прийнято. Очікуйте на розгляд модератором"
         );
 
         verifyNoMoreInteractions(notificationService);
@@ -77,13 +77,13 @@ class ReportNotificationListenerTest {
         verify(notificationService).createSystemNotification(
                 reporterId,
                 NotificationType.REPORT_STATUS_CHANGED,
-                "Your report has been resolved. Verdict: WARNING. Moderator comment: User received a warning"
+                "Вашу скаргу розглянуто. Рішення: Попередження. Коментар модератора: User received a warning"
         );
 
         verify(notificationService).createSystemNotification(
                 targetUserId,
                 NotificationType.REPORT_STATUS_CHANGED,
-                "A report concerning you has been resolved. Verdict: WARNING. Moderator comment: User received a warning"
+                "Скаргу щодо вас розглянуто. Рішення: Попередження. Коментар модератора: User received a warning"
         );
     }
 
@@ -109,7 +109,7 @@ class ReportNotificationListenerTest {
         verify(notificationService).createSystemNotification(
                 reporterId,
                 NotificationType.REPORT_STATUS_CHANGED,
-                "Your report has been rejected. Reason: Insufficient evidence"
+                "Вашу скаргу відхилено. Причина: Insufficient evidence"
         );
 
         verifyNoMoreInteractions(notificationService);

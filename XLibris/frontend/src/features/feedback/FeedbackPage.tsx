@@ -10,6 +10,7 @@ import './FeedbackPage.css'
 type Props = {
     accessToken: string
     onUnauthorized: () => void
+    initialTab?: Tab
 }
 
 type Tab = 'pending' | 'received' | 'sent'
@@ -274,6 +275,7 @@ const emptyMessages: Record<
 export function FeedbackPage({
                                  accessToken,
                                  onUnauthorized,
+                                 initialTab = 'pending',
                              }: Props) {
     const {
         pending,
@@ -289,7 +291,7 @@ export function FeedbackPage({
     } = useFeedback(accessToken, onUnauthorized)
 
     const [activeTab, setActiveTab] =
-        useState<Tab>('pending')
+        useState<Tab>(initialTab)
 
     const [selectedItem, setSelectedItem] =
         useState<PendingFeedbackItem | null>(null)
