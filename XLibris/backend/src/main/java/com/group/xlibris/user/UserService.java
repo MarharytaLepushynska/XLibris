@@ -5,6 +5,7 @@ import com.group.xlibris.user.internal.CreateUserCommand;
 import com.group.xlibris.user.internal.UpdateUserCommand;
 import com.group.xlibris.user.internal.UserUpdateAdminCommand;
 
+
 import java.util.List;
 import java.util.UUID;
 
@@ -27,4 +28,8 @@ public interface UserService {
     );
     List<ModerationUserResponse> getUsersForModeration(int page, int size);
     MyProfileResponse getMyProfile(String email);
+    MyProfileResponse updateMyPreferences(
+            String email,
+            UserPreferencesRequest request
+    );
 }

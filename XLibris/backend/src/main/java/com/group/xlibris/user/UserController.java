@@ -170,4 +170,17 @@ public class UserController {
 
         return ResponseEntity.ok(MyProfileResponse.from(user));
     }
+
+    @PatchMapping("/me/preferences")
+    public ResponseEntity<MyProfileResponse> updateMyPreferences(
+            @AuthenticationPrincipal UserDetails principal,
+            @Valid @RequestBody UserPreferencesRequest request
+    ) {
+        return ResponseEntity.ok(
+                userService.updateMyPreferences(
+                        principal.getUsername(),
+                        request
+                )
+        );
+    }
 }

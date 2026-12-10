@@ -1,8 +1,6 @@
 package com.group.xlibris.user.dto;
 
-import com.group.xlibris.user.AccountStatus;
-import com.group.xlibris.user.Role;
-import com.group.xlibris.user.User;
+import com.group.xlibris.user.*;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -21,7 +19,10 @@ public record MyProfileResponse(
         Double borrowerRating,
         int successfulOwnerLoans,
         int successfulBorrowerLoans,
-        int overdueReturnsCount
+        int overdueReturnsCount,
+        ThemeMode themeMode,
+        ColorPalette colorPalette
+
 ) {
     public static MyProfileResponse from(User user) {
         return new MyProfileResponse(
@@ -38,7 +39,10 @@ public record MyProfileResponse(
                 user.getBorrowerRating(),
                 user.getSuccessfulOwnerLoans(),
                 user.getSuccessfulBorrowerLoans(),
-                user.getOverdueReturnsCount()
+                user.getOverdueReturnsCount(),
+                user.getThemeMode(),
+                user.getColorPalette()
         );
     }
+
 }

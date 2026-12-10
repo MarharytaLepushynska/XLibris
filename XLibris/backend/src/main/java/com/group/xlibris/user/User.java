@@ -90,8 +90,23 @@ public class User {
     @Column(name = "account_status", nullable = false, length = 16)
     private AccountStatus accountStatus = AccountStatus.ACTIVE;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "theme_mode", nullable = false, length = 10,
+            columnDefinition = "varchar(10) default 'LIGHT'")
+    private ThemeMode themeMode = ThemeMode.LIGHT;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "color_palette", nullable = false, length = 16,
+            columnDefinition = "varchar(16) default 'LATTE'")
+    private ColorPalette colorPalette = ColorPalette.LATTE;
+
+    public void updatePreferences(ThemeMode themeMode, ColorPalette colorPalette) {
+        this.themeMode = themeMode;
+        this.colorPalette = colorPalette;
+    }
+
     public static User create(CreateUserCommand command) {
-        return new User (
+        return new User(
                 UUID.randomUUID(),
                 command.name(),
                 command.city(),
@@ -101,8 +116,7 @@ public class User {
                 Instant.now(),
                 Role.USER,
                 command.password(),
-                0.0, 0.0, 0, 0, 0,
-                AccountStatus.ACTIVE
+                0.0, 0.0, 0, 0, 0
         );
     }
 
