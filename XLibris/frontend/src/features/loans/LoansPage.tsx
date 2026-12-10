@@ -135,10 +135,10 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
 
             <div className="loans-tabs" role="group" aria-label="Напрямок позик">
                 <button type="button" aria-pressed={incoming} onClick={() => setIncoming(true)}>
-                    Я даю {loans && <span>{incomingCount}</span>}
+                    Позичені іншим {loans && <span>{incomingCount}</span>}
                 </button>
                 <button type="button" aria-pressed={!incoming} onClick={() => setIncoming(false)}>
-                    Я беру {loans && <span>{outgoingCount}</span>}
+                    Позичені мною {loans && <span>{outgoingCount}</span>}
                 </button>
             </div>
 
