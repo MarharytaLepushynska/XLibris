@@ -1,16 +1,15 @@
+
 package com.group.xlibris.user;
 
 import com.group.xlibris.user.internal.CreateUserCommand;
 import com.group.xlibris.user.internal.UpdateUserCommand;
 import com.group.xlibris.user.internal.UserUpdateAdminCommand;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.Setter;
-import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 @AllArgsConstructor
@@ -18,7 +17,8 @@ import java.util.UUID;
 @Entity
 @Table(name = "users")
 public class User {
-    protected User () {}
+
+    protected User() {}
 
     public User(
             UUID id,
@@ -38,7 +38,7 @@ public class User {
     ) {
         this.id = id;
         this.name = name;
-        this.city = city;
+        this.city = normalizeCity(city);
         this.photoURL = photoURL;
         this.email = email;
         this.phone = phone;
@@ -105,6 +105,18 @@ public class User {
         this.colorPalette = colorPalette;
     }
 
+    private static String normalizeCity(String city) {
+        if (city == null || city.isBlank()) {
+            return city;
+        }
+
+        String normalized = city.trim().replaceAll("\\s+", " ");
+        Locale ukrainian = Locale.forLanguageTag("uk");
+
+        return normalized.substring(0, 1).toUpperCase(ukrainian)
+                + normalized.substring(1).toLowerCase(ukrainian);
+    }
+
     public static User create(CreateUserCommand command) {
         return new User(
                 UUID.randomUUID(),
@@ -122,7 +134,7 @@ public class User {
 
     public void updateDetails(UpdateUserCommand command) {
         this.name = command.name();
-        this.city = command.city();
+        this.city = normalizeCity(command.city());
         this.photoURL = command.photoURL();
         this.email = command.email();
         this.phone = command.phone();
@@ -130,7 +142,7 @@ public class User {
 
     public void updateDetails(UserUpdateAdminCommand command) {
         this.name = command.name();
-        this.city = command.city();
+        this.city = normalizeCity(command.city());
         this.photoURL = command.photoURL();
         this.email = command.email();
         this.phone = command.phone();
