@@ -168,7 +168,7 @@ function PendingCard({
 
             <div className="feedback-card-footer">
                 <span className="feedback-completed-badge">
-                    Оренду завершено
+                    Книгу повернено
                 </span>
 
                 <button
@@ -257,7 +257,7 @@ const emptyMessages: Record<
     pending: {
         title: 'Немає відгуків, які очікують',
         description:
-            'Тут з’являться завершені оренди, які ви зможете оцінити',
+            'Після повернення книги ви зможете залишити відгук про користувача',
     },
     received: {
         title: 'Ви ще не отримували відгуків',

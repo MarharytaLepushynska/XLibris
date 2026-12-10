@@ -14,7 +14,7 @@ const typeLabels: Record<NotificationType, string> = {
     BOOK_REQUEST_STATUS_CHANGED: 'Зміна статусу запиту',
     WAITLIST_POSITION_CHANGED: 'Зміна позиції в черзі',
     LOAN_DEADLINE_APPROACHING: 'Наближається термін повернення',
-    LOAN_STATUS_CHANGED: 'Зміна статусу оренди',
+    LOAN_STATUS_CHANGED: 'Зміна статусу позики',
     REPORT_STATUS_CHANGED: 'Зміна статусу скарги',
     FEEDBACK_REQUESTED: 'Залиште відгук',
 }

@@ -150,7 +150,7 @@ export function FeedbackModal({
                     </p>
 
                     <span className="feedback-modal-status">
-                        Оренду завершено
+                        Книгу повернено
                     </span>
                 </div>
             </div>
