@@ -251,6 +251,31 @@ public class UserServiceImpl implements UserService {
         log.info("Password changed for user with id={}", user.getId());
     }
 
+    @Override
+    @Transactional
+    public void recordLoanCreated(UUID ownerId, UUID renterId) {
+        if (ownerId.compareTo(renterId) < 0) {
+            userRepository.incrementOwnerLoans(ownerId);
+            userRepository.incrementBorrowerLoans(renterId);
+        } else {
+            userRepository.incrementBorrowerLoans(renterId);
+            userRepository.incrementOwnerLoans(ownerId);
+        }
+    }
+
+    @Override
+    public void recordOverdueReturn(UUID renterId) {
+        userRepository.incrementOverdueReturns(renterId);
+    }
+
+    @Override
+    public void updateLoanRating(UUID userId, boolean asOwner, double rating) {
+        if (asOwner) {
+            userRepository.updateOwnerRating(userId, rating);
+        } else {
+            userRepository.updateBorrowerRating(userId, rating);
+        }
+    }
 
 
 }

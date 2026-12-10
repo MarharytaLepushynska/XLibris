@@ -107,6 +107,12 @@ public class FeedbackServiceImpl implements FeedbackService {
 
         Feedback savedFeedback = feedbackRepository.save(feedback);
 
+        Double average = feedbackRepository.averageRating(request.reviewedUserId(), renterReviewsOwner);
+
+        if (average != null) {
+            userService.updateLoanRating(request.reviewedUserId(), renterReviewsOwner, average);
+        }
+
         eventPublisher.publishEvent(new FeedbackCreatedEvent(
                 savedFeedback.getId(),
                 request.reviewerId(),

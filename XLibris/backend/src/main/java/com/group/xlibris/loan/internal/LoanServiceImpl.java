@@ -87,6 +87,9 @@ public class LoanServiceImpl implements LoanService {
         User renterProxy = userService.getUserReferenceById(command.renterId());
 
         Loan loan = Loan.create(bookProxy, ownerProxy, renterProxy, command.expectedReturnDate());
+
+        userService.recordLoanCreated(command.ownerId(), command.renterId());
+
         Loan saved = loanRepository.save(loan);
         log.info("Loan with id={} was created", saved.getId());
 
@@ -116,6 +119,10 @@ public class LoanServiceImpl implements LoanService {
         }
 
         loan.assignToReturned();
+
+        if (loan.getActualReturnDate().isAfter(loan.getExpectedReturnDate())) {
+            userService.recordOverdueReturn(loan.getRenter().getId());
+        }
 
         Loan saved = loanRepository.save(loan);
 

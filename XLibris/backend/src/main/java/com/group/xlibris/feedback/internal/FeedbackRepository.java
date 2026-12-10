@@ -34,4 +34,15 @@ public interface FeedbackRepository extends JpaRepository<Feedback, UUID> {
             WHERE f.id = :id
             """)
     Optional<Feedback> findByIdWithRelations(@Param("id") UUID id);
+
+    @Query("""
+        SELECT AVG(f.rating)
+        FROM Feedback f
+        WHERE f.reviewedUser.id = :userId
+        AND (
+            (:asOwner = true AND f.loan.owner.id = :userId)
+            OR (:asOwner = false and f.loan.renter.id = :userId)
+        )
+        """)
+    Double averageRating(@Param("userId") UUID userId, @Param("asOwner") boolean asOwner);
 }
