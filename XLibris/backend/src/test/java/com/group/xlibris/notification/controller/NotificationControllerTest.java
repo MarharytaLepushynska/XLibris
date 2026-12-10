@@ -11,7 +11,10 @@ import com.group.xlibris.user.internal.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import com.group.xlibris.security.jwt.JwtService;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +27,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @IntegrationTest
-@AutoConfigureMockMvc(addFilters = false)
 @Transactional
 class NotificationControllerTest {
 
@@ -39,6 +41,14 @@ class NotificationControllerTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Autowired
+    private UserDetailsService userDetailsService;
+
+    private String token;
 
     private UUID notificationId;
     private UUID userId;
@@ -93,6 +103,11 @@ class NotificationControllerTest {
 
         notificationRepository.save(notification1);
         notificationRepository.save(notification2);
+
+        var userDetails = userDetailsService
+                .loadUserByUsername("user1@example.com");
+
+        token = jwtService.generateToken(userDetails);
     }
 
     @Test
@@ -114,7 +129,7 @@ class NotificationControllerTest {
                 "The loan deadline is approaching"
         );
 
-        mvc.perform(post("/api/notifications")
+        performAuthenticated(post("/api/notifications")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
@@ -131,7 +146,7 @@ class NotificationControllerTest {
     @Test
     void shouldGetNotificationById() throws Exception {
 
-        mvc.perform(
+        performAuthenticated(
                         get(
                                 "/api/notifications/{id}",
                                 notificationId
@@ -150,16 +165,18 @@ class NotificationControllerTest {
     @Test
     void shouldGetAllNotifications() throws Exception {
 
-        mvc.perform(get("/api/notifications"))
+        performAuthenticated(get("/api/notifications"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].userId")
+                        .value(userId.toString()));
     }
 
     @Test
     void shouldFilterNotificationsByUserId() throws Exception {
 
-        mvc.perform(get("/api/notifications")
+        performAuthenticated(get("/api/notifications")
                         .param(
                                 "userId",
                                 userId.toString()
@@ -181,7 +198,7 @@ class NotificationControllerTest {
                         ""
                 );
 
-        mvc.perform(post("/api/notifications")
+        performAuthenticated(post("/api/notifications")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
@@ -194,7 +211,7 @@ class NotificationControllerTest {
     @Test
     void shouldReturnUnreadableProblemDetail() throws Exception {
 
-        mvc.perform(post("/api/notifications")
+        performAuthenticated(post("/api/notifications")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{ invalid json }"))
                 .andExpect(status().isBadRequest())
@@ -210,7 +227,7 @@ class NotificationControllerTest {
                         "550e8400-e29b-41d4-a716-446655440999"
                 );
 
-        mvc.perform(
+        performAuthenticated(
                         get(
                                 "/api/notifications/{id}",
                                 id
@@ -232,12 +249,69 @@ class NotificationControllerTest {
                 }
                 """;
 
-        mvc.perform(post("/api/notifications")
+        performAuthenticated(post("/api/notifications")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.title")
                         .value("Invalid request body"));
+    }
+
+    @Test
+    void shouldGetUnreadCount() throws Exception {
+
+        performAuthenticated(get("/api/notifications/unread-count"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(1));
+    }
+
+    @Test
+    void shouldMarkNotificationAsRead() throws Exception {
+
+        performAuthenticated(patch("/api/notifications/{id}/read",
+                        notificationId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.read").value(true))
+                .andExpect(jsonPath("$.readAt").exists());
+
+        performAuthenticated(get("/api/notifications/unread-count"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(0));
+    }
+
+    @Test
+    void shouldMarkAllNotificationsAsRead() throws Exception {
+
+        performAuthenticated(patch("/api/notifications/read-all"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.updatedCount").value(1));
+
+        performAuthenticated(get("/api/notifications/unread-count"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(0));
+    }
+
+    @Test
+    void shouldRejectReadingAnotherUsersNotification()
+            throws Exception {
+
+        UUID anotherNotificationId = UUID.fromString(
+                "550e8400-e29b-41d4-a716-446655440501"
+        );
+
+        performAuthenticated(patch("/api/notifications/{id}/read",
+                        anotherNotificationId))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldRejectGettingAnotherUsersNotifications()
+            throws Exception {
+
+        performAuthenticated(get("/api/notifications")
+                        .param("userId",
+                                "550e8400-e29b-41d4-a716-446655440601"))
+                .andExpect(status().isForbidden());
     }
 
     private User createUser(
@@ -263,4 +337,14 @@ class NotificationControllerTest {
                 0
         );
     }
+
+    private ResultActions performAuthenticated(
+            MockHttpServletRequestBuilder request
+    ) throws Exception {
+
+        return mvc.perform(
+                request.header("Authorization", "Bearer " + token)
+        );
+    }
+
 }

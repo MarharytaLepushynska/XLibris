@@ -3,13 +3,11 @@ package com.group.xlibris.notification.internal;
 import com.group.xlibris.notification.NotificationType;
 import com.group.xlibris.user.User;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.time.Instant;
 import java.util.UUID;
 
-@AllArgsConstructor
 @Getter
 @Entity
 @Table(name = "notifications")
@@ -32,6 +30,33 @@ public class Notification {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "read_at")
+    private Instant readAt;
+
     protected Notification() {
+    }
+
+    public Notification(
+            UUID id,
+            User user,
+            NotificationType type,
+            String message,
+            Instant createdAt
+    ) {
+        this.id = id;
+        this.user = user;
+        this.type = type;
+        this.message = message;
+        this.createdAt = createdAt;
+    }
+
+    public boolean isRead() {
+        return readAt != null;
+    }
+
+    public void markAsRead() {
+        if (readAt == null) {
+            readAt = Instant.now();
+        }
     }
 }

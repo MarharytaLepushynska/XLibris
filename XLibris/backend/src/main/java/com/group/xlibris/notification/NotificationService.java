@@ -20,5 +20,13 @@ public interface NotificationService {
 
     List<NotificationResponse> getAll(UUID userId);
 
+    NotificationResponse getForUser(UUID id, UUID userId);
+
+    NotificationResponse markAsRead(UUID id, UUID userId);
+
+    int markAllAsRead(UUID userId);
+
+    long countUnread(UUID userId);
+
     long countNotificationsCreatedInLast24Hours();
 }

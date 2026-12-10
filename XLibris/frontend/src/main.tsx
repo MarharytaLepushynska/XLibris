@@ -5,6 +5,8 @@ import {hasRole, type Session} from './features/auth/api'
 import {Catalog} from './features/books/Catalog'
 import {ProfilePage} from './features/profile/ProfilePage'
 import {UsersPage} from './features/users/UserPage'
+import {NotificationsPage} from './features/notifications/NotificationsPage'
+import {useNotifications} from './features/notifications/useNotifications'
 import {AppLayout} from './features/components/AppLayout'
 import {ApiError} from './api/client'
 import {RequestsPage} from './features/requests/RequestsPage'
@@ -14,7 +16,7 @@ import {
 } from './features/profile/api'
 import './styles.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications'
 type ThemeMode = 'light' | 'dark'
 type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
 
@@ -92,6 +94,11 @@ function App() {
         setSessionNotice('Сесія завершилася. Увійдіть знову.')
         setSession(null)
     }, [])
+
+    const notificationsState = useNotifications(
+        session?.accessToken ?? null,
+        endExpiredSession,
+    )
 
     function logOut() {
         clearSession()
@@ -283,6 +290,8 @@ function App() {
                 onUnauthorized={endExpiredSession}
                 canOpenRequests={canOpenRequests}
                 onRequests={() => setScreen('requests')}
+                onNotifications={() => setScreen('notifications')}
+                unreadCount={notificationsState.unreadCount}
             >
                 {activeScreen === 'catalog' && (
                     <Catalog
@@ -319,6 +328,12 @@ function App() {
                     <UsersPage
                         accessToken={session.accessToken}
                         onUnauthorized={endExpiredSession}
+                    />
+                )}
+
+                {activeScreen === 'notifications' && (
+                    <NotificationsPage
+                        notificationsState={notificationsState}
                     />
                 )}
             </AppLayout>

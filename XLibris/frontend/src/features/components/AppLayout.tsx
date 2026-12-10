@@ -6,7 +6,7 @@ import { getMyProfile } from '../profile/api'
 import { ApiError } from '../../api/client'
 import './AppLayout.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications'
 
 type Props = {
     children: ReactNode
@@ -19,6 +19,8 @@ type Props = {
     onUnauthorized?: () => void
     canOpenRequests: boolean
     onRequests: () => void
+    onNotifications: () => void
+    unreadCount: number
 }
 
 type SidebarProfile = {
@@ -37,6 +39,8 @@ export function AppLayout({
                               onUnauthorized,
                               canOpenRequests,
                               onRequests,
+                              onNotifications,
+                              unreadCount,
                           }: Props) {
     const [profile, setProfile] = useState<SidebarProfile>({
         name: '',
@@ -179,6 +183,49 @@ export function AppLayout({
                                 Запити
                             </button>
                         )}
+
+                        <button
+                            className={`app-nav-link ${
+                                activeScreen === 'notifications' ? 'active' : ''
+                            }`}
+                            type="button"
+                            onClick={onNotifications}
+                            aria-current={
+                                activeScreen === 'notifications'
+                                    ? 'page'
+                                    : undefined
+                            }
+                        >
+    <span
+        className="app-nav-icon"
+        aria-hidden="true"
+    >
+        <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10 21h4" />
+        </svg>
+    </span>
+
+                            Сповіщення
+
+                            {unreadCount > 0 && (
+                                <span
+                                    className="app-notification-count"
+                                    aria-label={`Непрочитаних: ${unreadCount}`}
+                                >
+            {unreadCount > 99 ? '99+' : unreadCount}
+        </span>
+                            )}
+                        </button>
 
                         {canViewUsers && (
                             <button
