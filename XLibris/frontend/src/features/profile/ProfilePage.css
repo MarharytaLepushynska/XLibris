@@ -142,7 +142,6 @@
    BUTTONS
    ========================================= */
 
-.profile-edit-button,
 .profile-primary-button {
     display: inline-flex;
     align-items: center;
@@ -160,21 +159,15 @@
     transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.profile-edit-button:hover:not(:disabled),
 .profile-primary-button:hover:not(:disabled) {
     background: var(--profile-accent-hover);
     transform: translateY(-1px);
 }
 
-.profile-edit-button:disabled,
 .profile-primary-button:disabled,
 .profile-secondary-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-}
-
-.profile-edit-button span {
-    font-size: 17px;
 }
 
 .profile-secondary-button {
@@ -695,10 +688,6 @@
         font-size: 21px;
     }
 
-    .profile-edit-button {
-        width: 100%;
-    }
-
     .profile-fields {
         grid-template-columns: 1fr;
     }
@@ -722,7 +711,6 @@
 
 @media (prefers-reduced-motion: reduce) {
     .profile-page,
-    .profile-edit-button,
     .profile-primary-button,
     .profile-field input,
     .profile-field textarea,

@@ -71,7 +71,6 @@ export function ProfilePage({
         useState<ProfileData>(defaultProfile)
 
     const [profileId, setProfileId] = useState('')
-    const [isEditing, setIsEditing] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
     const [isSaving, setIsSaving] = useState(false)
     const [saved, setSaved] = useState(false)
@@ -148,10 +147,14 @@ export function ProfilePage({
         setError('')
     }
 
+    const hasProfileChanges = (
+        Object.keys(profile) as (keyof ProfileData)[]
+    ).some(field => profile[field] !== originalProfile[field])
+
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
 
-        if (isSaving) return
+        if (isSaving || !hasProfileChanges) return
 
         if (!profileId) {
             setError('Профіль ще не завантажився. Зачекай і спробуй знову.')
@@ -201,7 +204,6 @@ export function ProfilePage({
 
             setProfile(updatedProfile)
             setOriginalProfile(updatedProfile)
-            setIsEditing(false)
             setSaved(true)
             setPhotoError(false)
         } catch (cause) {
@@ -222,7 +224,6 @@ export function ProfilePage({
 
     function cancelEditing() {
         setProfile(originalProfile)
-        setIsEditing(false)
         setSaved(false)
         setError('')
         setPhotoError(false)
@@ -280,18 +281,6 @@ export function ProfilePage({
                         </div>
                     </div>
 
-                    <button
-                        className="profile-edit-button"
-                        type="button"
-                        onClick={() => {
-                            setIsEditing(true)
-                            setSaved(false)
-                        }}
-                        disabled={isLoading}
-                    >
-                        <span>✎</span>
-                        Редагувати профіль
-                    </button>
                 </section>
 
                 {isLoading && (
@@ -339,7 +328,7 @@ export function ProfilePage({
                                         onChange={event =>
                                             updateField('name', event.target.value)
                                         }
-                                        disabled={!isEditing}
+                                        disabled={isLoading || isSaving}
                                         placeholder="Твоє ім'я"
                                         required
                                     />
@@ -357,7 +346,7 @@ export function ProfilePage({
                                         onChange={event =>
                                             updateField('email', event.target.value)
                                         }
-                                        disabled={!isEditing}
+                                        disabled={isLoading || isSaving}
                                         placeholder="name@example.com"
                                         required
                                     />
@@ -375,7 +364,7 @@ export function ProfilePage({
                                         onChange={event =>
                                             updateField('phone', event.target.value)
                                         }
-                                        disabled={!isEditing}
+                                        disabled={isLoading || isSaving}
                                         placeholder="+380XXXXXXXXX"
                                         required
                                     />
@@ -392,7 +381,7 @@ export function ProfilePage({
                                         onChange={event =>
                                             updateField('city', event.target.value)
                                         }
-                                        disabled={!isEditing}
+                                        disabled={isLoading || isSaving}
                                         placeholder="Твоє місто"
                                         required
                                     />
@@ -411,13 +400,13 @@ export function ProfilePage({
                                             updateField('photoURL', event.target.value)
                                             setPhotoError(false)
                                         }}
-                                        disabled={!isEditing}
+                                        disabled={isLoading || isSaving}
                                         placeholder="https://..."
                                     />
                                 </div>
                             </div>
 
-                            {isEditing && (
+                            {hasProfileChanges && (
                                 <div className="profile-form-actions">
                                     <button
                                         className="profile-secondary-button"
