@@ -14,6 +14,8 @@ public record BookRequestCardResponse(
         String personName,
         String personPhotoUrl,
         String personCity,
+        String personEmail,
+        String personPhone,
         Double personRating,
         Integer overdueReturnsCount,
         int desiredDurationDays,

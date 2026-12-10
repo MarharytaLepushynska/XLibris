@@ -325,6 +325,8 @@ public class BookRequestServiceImpl implements BookRequestService {
                         }
                     }
 
+                    boolean canViewContacts = status == BookRequestStatus.APPROVED || status == BookRequestStatus.FULFILLED;
+
                     return new BookRequestCardResponse(
                             request.getId(),
                             incoming,
@@ -332,6 +334,8 @@ public class BookRequestServiceImpl implements BookRequestService {
                             person.getName(),
                             person.getPhotoURL(),
                             person.getCity(),
+                            canViewContacts ? person.getEmail() : null,
+                            canViewContacts ? person.getPhone() : null,
                             incoming ? person.getBorrowerRating() : person.getOwnerRating(),
                             incoming ? person.getOverdueReturnsCount() : null,
                             request.getDesiredDurationDays(),

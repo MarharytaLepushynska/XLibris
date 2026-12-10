@@ -168,6 +168,24 @@ export function RequestsPage({accessToken, onUnauthorized}: Props) {
                             </time>
                         </header>
 
+                        {(request.status === 'APPROVED' || request.status === 'FULFILLED') && (request.personEmail || request.personPhone) && (
+                            <div className="request-contacts">
+                                <strong>Контакти для передачі книги</strong>
+
+                                {request.personEmail && (
+                                    <a href={`mailto:${request.personEmail}`}>
+                                        {request.personEmail}
+                                    </a>
+                                )}
+
+                                {request.personPhone && (
+                                    <a href={`tel:${request.personPhone}`}>
+                                        {request.personPhone}
+                                    </a>
+                                )}
+                            </div>
+                        )}
+
                         <div className="request-book">
                             <h2>{request.bookTitle}</h2>
                             <span className="request-status" data-status={request.status}>

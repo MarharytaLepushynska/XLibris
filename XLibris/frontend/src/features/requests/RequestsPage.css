@@ -315,3 +315,25 @@
     flex-basis: 100%;
   }
 }
+
+.request-contacts {
+    display: grid;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--divider);
+    border-radius: 12px;
+    background: var(--page-bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.request-contacts a {
+    width: fit-content;
+    max-width: 100%;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}

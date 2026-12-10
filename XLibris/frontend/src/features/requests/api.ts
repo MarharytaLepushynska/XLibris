@@ -15,6 +15,8 @@ export type RequestCard = {
   personName: string
   personPhotoUrl: string | null
   personCity: string
+  personEmail: string | null
+  personPhone: string | null
   personRating: number | null
   overdueReturnsCount: number | null
   desiredDurationDays: number
