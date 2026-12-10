@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { NotificationType } from './api'
 import type { useNotifications } from './useNotifications'
 import './NotificationsPage.css'
@@ -75,6 +75,43 @@ export function NotificationsPage({
     const [typeFilter, setTypeFilter] =
         useState<NotificationType | 'all'>('all')
 
+    const [isFilterOpen, setIsFilterOpen] = useState(false)
+    const filterRef = useRef<HTMLDivElement>(null)
+    const filterButtonRef = useRef<HTMLButtonElement>(null)
+
+    useEffect(() => {
+        if (!isFilterOpen) return
+
+        function handleOutsideClick(event: PointerEvent) {
+            if (
+                event.target instanceof Node &&
+                !filterRef.current?.contains(event.target)
+            ) {
+                setIsFilterOpen(false)
+            }
+        }
+
+        document.addEventListener('pointerdown', handleOutsideClick)
+
+        return () => {
+            document.removeEventListener(
+                'pointerdown',
+                handleOutsideClick,
+            )
+        }
+    }, [isFilterOpen])
+
+    const filterOptions: {
+        value: NotificationType | 'all'
+        label: string
+    }[] = [
+        { value: 'all', label: 'Усі типи' },
+        ...Object.entries(typeLabels).map(([value, label]) => ({
+            value: value as NotificationType,
+            label,
+        })),
+    ]
+
     const visibleNotifications = notifications
         .filter(notification => {
             if (readFilter === 'unread' && notification.read) {
@@ -147,27 +184,107 @@ export function NotificationsPage({
             </div>
 
             <div className="notifications-toolbar">
-                <select
-                    className="notifications-filter"
-                    aria-label="Тип сповіщення"
-                    value={typeFilter}
-                    onChange={event =>
-                        setTypeFilter(
-                            event.target.value as
-                                NotificationType | 'all',
-                        )
-                    }
+                <div
+                    className="notifications-dropdown"
+                    ref={filterRef}
+                    onKeyDown={event => {
+                        if (event.key === 'Escape') {
+                            setIsFilterOpen(false)
+                            filterButtonRef.current?.focus()
+                        }
+                    }}
                 >
-                    <option value="all">Усі типи</option>
+                    <button
+                        ref={filterButtonRef}
+                        type="button"
+                        className={`notifications-dropdown-trigger ${
+                            isFilterOpen ? 'open' : ''
+                        }`}
+                        aria-expanded={isFilterOpen}
+                        aria-controls="notification-type-options"
+                        onClick={() => setIsFilterOpen(previous => !previous)}
+                    >
+                        <svg
+                            width="17"
+                            height="17"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 6h16M7 12h10M10 18h4" />
+                        </svg>
 
-                    {Object.entries(typeLabels).map(
-                        ([type, label]) => (
-                            <option key={type} value={type}>
-                                {label}
-                            </option>
-                        ),
+                        <span className="notifications-dropdown-label">
+            {typeFilter === 'all'
+                ? 'Усі типи'
+                : typeLabels[typeFilter]}
+        </span>
+
+                        <svg
+                            className="notifications-dropdown-arrow"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </button>
+
+                    {isFilterOpen && (
+                        <div
+                            id="notification-type-options"
+                            className="notifications-dropdown-menu"
+                            role="group"
+                            aria-label="Тип сповіщення"
+                        >
+                            {filterOptions.map(option => (
+                                <button
+                                    key={option.value}
+                                    type="button"
+                                    className={`notifications-dropdown-option ${
+                                        typeFilter === option.value
+                                            ? 'selected'
+                                            : ''
+                                    }`}
+                                    aria-pressed={typeFilter === option.value}
+                                    onClick={() => {
+                                        setTypeFilter(option.value)
+                                        setIsFilterOpen(false)
+                                        filterButtonRef.current?.focus()
+                                    }}
+                                >
+                                    <span>{option.label}</span>
+
+                                    {typeFilter === option.value && (
+                                        <svg
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="m5 12 4 4L19 6" />
+                                        </svg>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
                     )}
-                </select>
+                </div>
 
                 <button
                     className="notifications-secondary"
