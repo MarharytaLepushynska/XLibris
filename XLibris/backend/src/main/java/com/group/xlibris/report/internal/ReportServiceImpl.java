@@ -2,16 +2,12 @@ package com.group.xlibris.report.internal;
 
 import com.group.xlibris.common.NotFoundException;
 import com.group.xlibris.loan.internal.Loan;
+import com.group.xlibris.report.*;
 import com.group.xlibris.user.User;
 import com.group.xlibris.loan.dto.LoanResponse;
 import com.group.xlibris.loan.LoanService;
-import com.group.xlibris.report.ReportService;
 import com.group.xlibris.report.dto.ReportFilterCriteria;
 import com.group.xlibris.report.dto.ReportResponse;
-import com.group.xlibris.report.ReportStatus;
-import com.group.xlibris.report.ReportCreatedEvent;
-import com.group.xlibris.report.ReportRejectedEvent;
-import com.group.xlibris.report.ReportResolvedEvent;
 import com.group.xlibris.report.internal.command.CreateLoanReportCommand;
 import com.group.xlibris.report.internal.command.CreateReportCommand;
 import com.group.xlibris.report.internal.command.ResolveReportCommand;
@@ -32,6 +28,7 @@ public class ReportServiceImpl implements ReportService {
     private final LoanService loanService;
     private final UserService userService;
     private final ApplicationEventPublisher eventPublisher;
+    private static final List<ReportStatus> ACTIVE_STATUSES = List.of(ReportStatus.PENDING, ReportStatus.IN_REVIEW);
 
     private static final Logger log = LoggerFactory.getLogger(ReportServiceImpl.class);
     private static final String REPORT_NOT_FOUND = "Report (%s) was not found";
@@ -76,6 +73,10 @@ public class ReportServiceImpl implements ReportService {
     public ReportResponse createReportForLoan(UUID loanId, CreateLoanReportCommand command) {
         LoanResponse loanDto = loanService.getLoanById(loanId);
 
+        if (reportRepository.existsByLoanIdAndReporterIdAndStatusIn(loanId, command.reporterId(), ACTIVE_STATUSES)) {
+            throw new DuplicateReportException("You already have an active report for this loan");
+        }
+
         Loan loanProxy = loanService.getLoanReferenceById(loanId);
         User ownerProxy = userService.getUserReferenceById(loanDto.ownerId());
         User renterProxy = userService.getUserReferenceById(loanDto.renterId());
@@ -114,7 +115,7 @@ public class ReportServiceImpl implements ReportService {
                 command.evidenceUrl(), reporterProxy, targetUserProxy);
         Report savedReport = reportRepository.save(report);
 
-        log.info("Report with id={} was created", savedReport.getId());
+        log.info("Report standalone with id={} was created", savedReport.getId());
 
         eventPublisher.publishEvent(new ReportCreatedEvent(
                 savedReport.getId(),
@@ -126,7 +127,7 @@ public class ReportServiceImpl implements ReportService {
                 savedReport.getCreatedAt()
         ));
 
-        log.info("Event for creating report was published");
+        log.info("Event for creating standalone report was published");
 
         return ReportResponse.from(savedReport);
     }
@@ -169,7 +170,7 @@ public class ReportServiceImpl implements ReportService {
         report.resolve(command.resolution(), command.moderatorComment(), command.moderatorVerdict());
         Report saved = reportRepository.save(report);
 
-        log.info("Status of Report with id={} was changed from {} to {}", id, previousStatus, saved.getStatus());
+        log.info("Status of Report with id={} was resolved from {} to {}", id, previousStatus, saved.getStatus());
 
         if (saved.getStatus() == ReportStatus.REJECTED) {
             eventPublisher.publishEvent(new ReportRejectedEvent(

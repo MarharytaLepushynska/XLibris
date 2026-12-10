@@ -16,10 +16,7 @@ import com.group.xlibris.feedback.InvalidFeedbackParticipantsException;
 import com.group.xlibris.loan.InvalidLoanStateException;
 import com.group.xlibris.loan.InvalidReturnDateException;
 import com.group.xlibris.loan.SameParticipantException;
-import com.group.xlibris.report.InvalidReportResolutionException;
-import com.group.xlibris.report.InvalidReportStateException;
-import com.group.xlibris.report.NotLoanParticipantException;
-import com.group.xlibris.report.SelfReportException;
+import com.group.xlibris.report.*;
 import com.group.xlibris.user.ContactAccessDeniedException;
 import com.group.xlibris.user.DuplicateEmailException;
 import com.group.xlibris.user.UserHasActiveLoansException;
@@ -469,4 +466,16 @@ public class GlobalExceptionHandler {
         }
     }
 
+    @ExceptionHandler(DuplicateReportException.class)
+    public ResponseEntity<ProblemDetail> handleDuplicateReportException(DuplicateReportException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                ex.getMessage()
+        );
+        problem.setTitle("Report duplicate");
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(problem);
+    }
 }

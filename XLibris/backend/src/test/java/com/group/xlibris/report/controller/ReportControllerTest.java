@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
@@ -179,6 +180,7 @@ public class ReportControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "r1@gmail.com", roles = "USER")
     void shouldUpdateReportDetails() throws Exception {
         UpdateReportRequest updateRequest = new UpdateReportRequest(
                 "New title",

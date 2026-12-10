@@ -1,12 +1,16 @@
 package com.group.xlibris.report;
 
+import com.group.xlibris.common.AccessDeniedException;
 import com.group.xlibris.report.dto.*;
+import com.group.xlibris.user.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -18,9 +22,11 @@ import java.util.*;
 @Tag(name = "Reports", description = "Endpoints for managing user reports")
 public class ReportController {
     private final ReportService reportService;
+    private final UserService userService;
 
-    public ReportController(ReportService reportService) {
+    public ReportController(ReportService reportService, UserService userService) {
         this.reportService = reportService;
+        this.userService = userService;
     }
 
     @GetMapping("/{id}")
@@ -31,6 +37,18 @@ public class ReportController {
     })
     public ResponseEntity<ReportResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(reportService.getReportById(id));
+    }
+
+    @GetMapping("/mine")
+    @Operation(summary = "Get my reports", description = "Returns reports submitted by the current user")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Reports of the current user"),
+            @ApiResponse(responseCode = "401", description = "User is not authenticated")
+    })
+    public ResponseEntity<List<ReportResponse>> getMine(@AuthenticationPrincipal UserDetails principal) {
+        UUID currentUserId = userService.getUserByEmail(principal.getUsername());
+        return ResponseEntity.ok(reportService.getAllReports(
+                new ReportFilterCriteria(null, null, currentUserId, null)));
     }
 
     @GetMapping
@@ -64,9 +82,16 @@ public class ReportController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Report successfully updated"),
             @ApiResponse(responseCode = "400", description = "Invalid report state or validation error"),
-            @ApiResponse(responseCode = "404", description = "Report was not found")
+            @ApiResponse(responseCode = "404", description = "Report was not found"),
+            @ApiResponse(responseCode = "403", description = "Only the reporter can edit the report"),
     })
-    public ResponseEntity<ReportResponse> updateDetails(@PathVariable UUID id, @Valid @RequestBody UpdateReportRequest request) {
+    public ResponseEntity<ReportResponse> updateDetails(@PathVariable UUID id,
+                                                        @Valid @RequestBody UpdateReportRequest request,
+                                                        @AuthenticationPrincipal UserDetails principal) {
+        UUID currentUserId = userService.getUserByEmail(principal.getUsername());
+        if (!reportService.getReportById(id).reporterId().equals(currentUserId)) {
+            throw new AccessDeniedException("You can only edit your own reports");
+        }
         return ResponseEntity.ok(reportService.updateReport(id, request.toCommand()));
     }
 

@@ -411,4 +411,23 @@ class ReportServiceImplTest {
         verify(reportRepository, never()).deleteById(any());
         verifyNoInteractions(eventPublisher);
     }
+
+    @Test
+    void shouldThrowDuplicateReportExceptionWhenActiveReportExists() {
+        CreateLoanReportCommand command = new CreateLoanReportCommand(
+                "Second complaint",
+                ReportType.DAMAGED_BOOK,
+                "Description",
+                URI.create("https:/example.com/proof.jpg"),
+                ownerId
+        );
+
+        when(loanService.getLoanById(loanId)).thenReturn(mockLoanResponse);
+        when(reportRepository.existsByLoanIdAndReporterIdAndStatusIn(eq(loanId), eq(ownerId), anyCollection()))
+                .thenReturn(true);
+
+        assertThrows(DuplicateReportException.class, () -> reportService.createReportForLoan(loanId, command));
+        verify(reportRepository, never()).save(any());
+        verifyNoInteractions(eventPublisher);
+    }
 }

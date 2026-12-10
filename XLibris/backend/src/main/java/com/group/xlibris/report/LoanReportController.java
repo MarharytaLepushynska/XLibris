@@ -46,7 +46,8 @@ public class LoanReportController {
             @ApiResponse(responseCode = "201", description = "Loan report successfully created"),
             @ApiResponse(responseCode = "400", description = "Validation error, self-reporting or user is not a loan participant"),
             @ApiResponse(responseCode = "403", description = "Cannot submit a report on behalf of another user"),
-            @ApiResponse(responseCode = "404", description = "Loan was not found")
+            @ApiResponse(responseCode = "404", description = "Loan was not found"),
+            @ApiResponse(responseCode = "409", description = "Reporter already has an active report for this loan")
     })
     public ResponseEntity<ReportResponse> createReportForLoan(@PathVariable UUID loanId,
                                                               @Valid @RequestBody LoanReportRequest request,

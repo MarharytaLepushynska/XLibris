@@ -122,6 +122,7 @@ public class LoanReportControllerTest {
     @Test
     @WithMockUser(username = "m@gmail.com", roles = "USER")
     void shouldCreateReportForLoanByOwner() throws Exception {
+        reportRepository.deleteAll();
         LoanReportRequest request = new LoanReportRequest(
                 "Overdue of returning date",
                 ReportType.OVERDUE_RETURN,
@@ -272,4 +273,21 @@ public class LoanReportControllerTest {
                 .andExpect(jsonPath("$.title").value("Invalid request body"));
     }
 
+    @Test
+    @WithMockUser(username = "m@gmail.com", roles = "USER")
+    void shouldReturnConflictWhenOwnerAlreadyHasActiveReport() throws Exception {
+        LoanReportRequest request = new LoanReportRequest(
+                "Another issue",
+                ReportType.OVERDUE_RETURN,
+                "Second report on the same loan",
+                URI.create("https://example.com/proof.jpg"),
+                ownerId
+        );
+
+        mvc.perform(post("/api/loans/{loanId}/reports", loanId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Report duplicate"));
+    }
 }
