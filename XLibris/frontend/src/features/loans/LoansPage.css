@@ -258,12 +258,47 @@
 
 .loan-actions {
     display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-top: 14px;
 }
 
 .loan-actions > button {
     flex: 1;
     padding: 10px 12px;
+}
+
+.loan-report-button {
+    border: 1px solid var(--divider);
+    border-radius: 13px;
+    background: var(--card-bg);
+    color: var(--accent);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.loan-report-button:hover:not(:disabled) {
+    background: var(--soft-bg);
+}
+
+.loan-report-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.loan-report-pending {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--soft-bg);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
 }
 
 .loan-toast {

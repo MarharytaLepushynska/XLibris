@@ -1,7 +1,8 @@
-
+import {ReportModal} from '../reports/ReportModal'
 import {useEffect, useState} from 'react'
 import {ApiError} from '../../api/client'
 import {getMyLoans, returnLoan, type LoanCard, type LoanStatus} from './api'
+import {getMyReports, type Report} from '../reports/api'
 import './LoansPage.css'
 
 type StatusFilter = LoanStatus | 'ALL'
@@ -28,7 +29,7 @@ const icons = {
 
 const date = new Intl.DateTimeFormat('uk-UA', {dateStyle: 'medium'})
 
-function Icon({name, size = 18}: {name: keyof typeof icons; size?: number}) {
+function Icon({name, size = 18}: { name: keyof typeof icons; size?: number }) {
     return (
         <svg
             width={size}
@@ -63,6 +64,8 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
     const [pendingId, setPendingId] = useState<string | null>(null)
     const [error, setError] = useState('')
     const [announcement, setAnnouncement] = useState('')
+    const [reportedLoan, setReportedLoan] = useState<LoanCard | null>(null)
+    const [myActiveReports, setMyActiveReports] = useState<Map<string, Report>>(new Map())
 
     useEffect(() => {
         if (!announcement) return
@@ -82,6 +85,23 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
                     return
                 }
                 setError('Не вдалося завантажити позики.')
+            })
+
+        return () => controller.abort()
+    }, [accessToken, onUnauthorized])
+
+    useEffect(() => {
+        const controller = new AbortController()
+
+        void getMyReports(accessToken, controller.signal)
+            .then(reports => setMyActiveReports(new Map(
+                reports
+                    .filter(report => report.loanId && (report.status === 'PENDING' || report.status === 'IN_REVIEW'))
+                    .map(report => [report.loanId as string, report]),
+            )))
+            .catch(error => {
+                if (controller.signal.aborted) return
+                if (error instanceof ApiError && error.status === 401) onUnauthorized()
             })
 
         return () => controller.abort()
@@ -112,6 +132,16 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
         } finally {
             setPendingId(null)
         }
+    }
+
+    function handleReportSubmitted(report: Report) {
+        if (reportedLoan) {
+            const loan = reportedLoan
+            const wasEdit = myActiveReports.has(loan.id)
+            setMyActiveReports(current => new Map(current).set(loan.id, report))
+            setAnnouncement(`«${loan.bookTitle}» · ${wasEdit ? 'Скаргу оновлено' : 'Скаргу надіслано'}`)
+        }
+        setReportedLoan(null)
     }
 
     const tabLoans = loans?.filter(loan => loan.incoming === incoming) ?? []
@@ -229,8 +259,8 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
                             </p>
                         )}
 
-                        {loan.incoming && loan.status !== 'RETURNED' && (
-                            <div className="loan-actions" aria-busy={pendingId === loan.id}>
+                        <div className="loan-actions" aria-busy={pendingId === loan.id}>
+                            {loan.incoming && loan.status !== 'RETURNED' && (
                                 <button
                                     className="button"
                                     type="button"
@@ -239,11 +269,44 @@ export function LoansPage({accessToken, onUnauthorized}: Props) {
                                 >
                                     Підтвердити повернення
                                 </button>
-                            </div>
-                        )}
+                            )}
+
+                            {myActiveReports.get(loan.id)?.status === 'PENDING' ? (
+                                <button
+                                    className="loan-report-button"
+                                    type="button"
+                                    disabled={pendingId !== null}
+                                    onClick={() => setReportedLoan(loan)}
+                                >
+                                    Редагувати скаргу
+                                </button>
+                            ) : myActiveReports.has(loan.id) ? (
+                                <span className="loan-report-pending">Скарга на розгляді</span>
+                            ) : (
+                                <button
+                                    className="loan-report-button"
+                                    type="button"
+                                    disabled={pendingId !== null}
+                                    onClick={() => setReportedLoan(loan)}
+                                >
+                                    Поскаржитися
+                                </button>
+                            )}
+                        </div>
                     </article>
                 ))}
             </div>
+
+            {reportedLoan && (
+                <ReportModal
+                    accessToken={accessToken}
+                    loan={reportedLoan}
+                    report={myActiveReports.get(reportedLoan.id)}
+                    onClose={() => setReportedLoan(null)}
+                    onSubmitted={handleReportSubmitted}
+                    onUnauthorized={onUnauthorized}
+                />
+            )}
 
             <div className="users-toast-region" role="status" aria-atomic="true">
                 {announcement && (

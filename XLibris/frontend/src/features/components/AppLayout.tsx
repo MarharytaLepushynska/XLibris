@@ -1,12 +1,11 @@
-
-import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
-import { hasRole } from '../auth/api'
-import { getMyProfile } from '../profile/api'
-import { ApiError } from '../../api/client'
+import type {ReactNode} from 'react'
+import {useEffect, useState} from 'react'
+import {hasRole} from '../auth/api'
+import {getMyProfile} from '../profile/api'
+import {ApiError} from '../../api/client'
 import './AppLayout.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans' | 'feedback'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans' | 'feedback' | 'reports'
 
 type Props = {
     children: ReactNode
@@ -23,6 +22,8 @@ type Props = {
     onLoans: () => void
     unreadCount: number
     onFeedback: () => void
+    canOpenReports: boolean
+    onReports: () => void
 }
 
 type SidebarProfile = {
@@ -45,6 +46,8 @@ export function AppLayout({
                               onLoans,
                               unreadCount,
                               onFeedback,
+                              canOpenReports,
+                              onReports
                           }: Props) {
     const [profile, setProfile] = useState<SidebarProfile>({
         name: '',
@@ -196,8 +199,8 @@ export function AppLayout({
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
                                         >
-                                            <path d="M4 13h4l2 3h4l2-3h4" />
-                                            <path d="M6 5h12l2 8v6H4v-6z" />
+                                            <path d="M4 13h4l2 3h4l2-3h4"/>
+                                            <path d="M6 5h12l2 8v6H4v-6z"/>
                                         </svg>
                                     </span>
                                     Запити
@@ -220,8 +223,8 @@ export function AppLayout({
                                             strokeLinecap="round"
                                             strokeLinejoin="round"
                                         >
-                                            <path d="M4 8h14l-3-3" />
-                                            <path d="M20 16H6l3 3" />
+                                            <path d="M4 8h14l-3-3"/>
+                                            <path d="M20 16H6l3 3"/>
                                         </svg>
                                     </span>
                                     Позики
@@ -255,8 +258,8 @@ export function AppLayout({
             strokeLinecap="round"
             strokeLinejoin="round"
         >
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-            <path d="M10 21h4" />
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+            <path d="M10 21h4"/>
         </svg>
     </span>
 
@@ -299,15 +302,12 @@ export function AppLayout({
             strokeLinecap="round"
             strokeLinejoin="round"
         >
-            <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z" />
+            <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z"/>
         </svg>
     </span>
 
                             Відгуки
                         </button>
-
-
-
 
                         {canViewUsers && (
                             <button
@@ -331,6 +331,33 @@ export function AppLayout({
                                 Користувачі
                             </button>
                         )}
+
+                        {canOpenReports && (
+                            <button
+                                className={`app-nav-link ${activeScreen === 'reports' ? 'active' : ''}`}
+                                type="button"
+                                onClick={onReports}
+                                aria-current={activeScreen === 'reports' ? 'page' : undefined}
+                            >
+                                <span className="app-nav-icon" aria-hidden="true">
+                                    <svg
+                                        width="21"
+                                        height="21"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.7"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    >
+                                        <path d="M5 21V4" />
+                                        <path d="M5 4h11l-2 4 2 4H5" />
+                                    </svg>
+                                </span>
+                                Скарги
+                            </button>
+                        )}
+
                     </nav>
                 </div>
 

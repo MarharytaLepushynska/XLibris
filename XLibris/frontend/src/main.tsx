@@ -13,13 +13,14 @@ import {useNotifications} from './features/notifications/useNotifications'
 import {AppLayout} from './features/components/AppLayout'
 import {ApiError} from './api/client'
 import {RequestsPage} from './features/requests/RequestsPage'
+import {ReportsPage} from './features/reports/ReportsPage'
 import {
     getMyProfile,
     updateMyPreferences,
 } from './features/profile/api'
 import './styles.css'
 
-type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans' | 'feedback'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests' | 'notifications' | 'loans' | 'feedback' | 'reports'
 type ThemeMode = 'light' | 'dark'
 type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
 type MyProfile = Awaited<ReturnType<typeof getMyProfile>>
@@ -269,12 +270,17 @@ function App() {
     const canOpenUsers =
         hasRole(session.accessToken, 'ADMIN') ||
         hasRole(session.accessToken, 'MODERATOR')
-    
+
     const canOpenRequests = activeProfileToken === session.accessToken
         && hasRole(session.accessToken, 'USER')
-    
+
+    const canModerateReports = hasRole(session.accessToken, 'MODERATOR')
+    const canDeleteReports = hasRole(session.accessToken, 'ADMIN')
+    const canOpenReports = canModerateReports || canDeleteReports
+
     const activeScreen = (screen === 'users' && !canOpenUsers)
         || ((screen === 'requests'  || screen === 'loans') && !canOpenRequests)
+        || (screen === 'reports' && !canOpenReports)
             ? 'catalog'
             : screen
 
@@ -307,6 +313,8 @@ function App() {
                 unreadCount={notificationsState.unreadCount}
                 onFeedback={() => {setFeedbackInitialTab('pending')
                     setScreen('feedback')}}
+                canOpenReports={canOpenReports}
+                onReports={() => setScreen('reports')}
             >
                 {activeScreen === 'catalog' && (
                     <Catalog
@@ -370,6 +378,15 @@ function App() {
                         accessToken={session.accessToken}
                         onUnauthorized={endExpiredSession}
                         initialTab={feedbackInitialTab}
+                    />
+                )}
+
+                {activeScreen === 'reports' && canOpenReports && (
+                    <ReportsPage
+                        accessToken={session.accessToken}
+                        canModerate={canModerateReports}
+                        canDelete={canDeleteReports}
+                        onUnauthorized={endExpiredSession}
                     />
                 )}
             </AppLayout>
