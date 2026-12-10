@@ -22,13 +22,11 @@ const date = new Intl.DateTimeFormat('uk-UA', { dateStyle: 'short' })
 
 type Props = {
   accessToken: string
-  onCatalog: () => void
-  onLogout: () => void
   onUnauthorized: () => void
 }
 
 export function RequestsPage({
-  accessToken, onCatalog, onLogout, onUnauthorized,
+  accessToken, onUnauthorized,
 }: Props) {
   const [incoming, setIncoming] = useState(true)
   const [requests, setRequests] = useState<RequestCard[] | null>(null)
@@ -110,18 +108,6 @@ export function RequestsPage({
   const visible = requests?.filter(request => request.incoming === incoming) ?? []
 
   return (
-    <div className="catalog-layout">
-      <aside className="catalog-sidebar" aria-label="Навігація">
-        <span className="catalog-logo">XLibris</span>
-        <button className="requests-nav-button" type="button" onClick={onCatalog}>
-          Каталог
-        </button>
-        <span className="catalog-nav-current" aria-current="page">Запити</span>
-        <button className="catalog-logout" type="button" onClick={onLogout}>
-          Вийти
-        </button>
-      </aside>
-
       <main className="catalog-main">
         <header className="catalog-heading"><h1>Запити</h1></header>
 
@@ -215,6 +201,5 @@ export function RequestsPage({
           )}
         </div>
       </main>
-    </div>
   )
 }

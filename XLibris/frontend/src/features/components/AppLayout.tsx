@@ -6,7 +6,7 @@ import { getMyProfile } from '../profile/api'
 import { ApiError } from '../../api/client'
 import './AppLayout.css'
 
-type Screen = 'catalog' | 'profile' | 'users'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests'
 
 type Props = {
     children: ReactNode
@@ -17,6 +17,8 @@ type Props = {
     onUsers: () => void
     onLogout: () => void
     onUnauthorized?: () => void
+    canOpenRequests: boolean
+    onRequests: () => void
 }
 
 type SidebarProfile = {
@@ -33,6 +35,8 @@ export function AppLayout({
                               onUsers,
                               onLogout,
                               onUnauthorized,
+                              canOpenRequests,
+                              onRequests,
                           }: Props) {
     const [profile, setProfile] = useState<SidebarProfile>({
         name: '',
@@ -164,6 +168,17 @@ export function AppLayout({
                             </span>
                             Каталог
                         </button>
+
+                        {canOpenRequests && (
+                            <button
+                                className={`app-nav-link ${activeScreen === 'requests' ? 'active' : ''}`}
+                                type="button"
+                                onClick={onRequests}
+                                aria-current={activeScreen === 'requests' ? 'page' : undefined}
+                            >
+                                Запити
+                            </button>
+                        )}
 
                         {canViewUsers && (
                             <button

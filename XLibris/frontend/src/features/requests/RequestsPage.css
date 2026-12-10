@@ -69,8 +69,10 @@
 .request-person {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr) auto;
-  gap: 12px;
+  gap: 14px;
   align-items: start;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--divider);
 }
 
 .request-avatar {
@@ -85,14 +87,22 @@
 
 .request-person strong,
 .request-book h2 {
-  font: 700 18px var(--font-heading);
+  color: var(--text);
+  font: 700 19px/1.3 var(--font-heading);
 }
 
-.request-card p,
+.request-card p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .request-person time {
-  margin: 5px 0;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.4;
 }
 
 .request-book {
@@ -101,7 +111,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 15px;
+  margin-top: 14px;
 }
 
 .request-book h2 {

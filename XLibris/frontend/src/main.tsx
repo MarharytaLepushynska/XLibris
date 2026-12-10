@@ -7,13 +7,14 @@ import {ProfilePage} from './features/profile/ProfilePage'
 import {UsersPage} from './features/users/UserPage'
 import {AppLayout} from './features/components/AppLayout'
 import {ApiError} from './api/client'
+import {RequestsPage} from './features/requests/RequestsPage'
 import {
     getMyProfile,
     updateMyPreferences,
 } from './features/profile/api'
 import './styles.css'
 
-type Screen = 'catalog' | 'profile' | 'users'
+type Screen = 'catalog' | 'profile' | 'users' | 'requests'
 type ThemeMode = 'light' | 'dark'
 type Palette = 'latte' | 'sage' | 'rose' | 'espresso'
 
@@ -80,6 +81,8 @@ function App() {
     const [preferencesLoading, setPreferencesLoading] = useState(true)
     const [preferencesError, setPreferencesError] = useState('')
 
+    const [activeProfileToken, setActiveProfileToken] = useState<string | null>(null)
+
     const preferencesQueue = useRef<Promise<void>>(Promise.resolve())
     const latestRequestId = useRef(0)
     const lastQueuedPreferences = useRef('')
@@ -123,6 +126,8 @@ function App() {
                     controller.signal,
                 )
                 if (!active) return
+
+                setActiveProfileToken(profile.accountStatus === 'ACTIVE' ? accessToken : null)
 
                 const loadedTheme: ThemeMode =
                     profile.themeMode === 'DARK' ? 'dark' : 'light'
@@ -245,9 +250,12 @@ function App() {
     const canOpenUsers =
         hasRole(session.accessToken, 'ADMIN') ||
         hasRole(session.accessToken, 'MODERATOR')
-
-    const activeScreen =
-        screen === 'users' && !canOpenUsers
+    
+    const canOpenRequests = activeProfileToken === session.accessToken
+        && hasRole(session.accessToken, 'USER')
+    
+    const activeScreen = (screen === 'users' && !canOpenUsers)
+        || (screen === 'requests' && !canOpenRequests)
             ? 'catalog'
             : screen
 
@@ -273,6 +281,8 @@ function App() {
                 }}
                 onLogout={logOut}
                 onUnauthorized={endExpiredSession}
+                canOpenRequests={canOpenRequests}
+                onRequests={() => setScreen('requests')}
             >
                 {activeScreen === 'catalog' && (
                     <Catalog
@@ -295,6 +305,13 @@ function App() {
                         palette={palette}
                         onThemeChange={setTheme}
                         onPaletteChange={setPalette}
+                    />
+                )}
+
+                {activeScreen === 'requests' && (
+                    <RequestsPage
+                        accessToken={session.accessToken}
+                        onUnauthorized={endExpiredSession}
                     />
                 )}
 
