@@ -36,8 +36,17 @@ public record ReportResponse(
         @Schema(description = "Id of the user who submitted the report", example = "550e8400-e29b-41d4-a716-446655446000")
         UUID reporterId,
 
+        @Schema(description = "Name of the user who submitted the report", example = "Ivan")
+        String reporterName,
+
         @Schema(description = "Id of the target user", example = "550e8400-e29b-41d4-a716-446655447000")
         UUID targetUserId,
+
+        @Schema(description = "Name of the reported user", example = "Marta")
+        String targetUserName,
+
+        @Schema(description = "Title of the loaned book, null for standalone reports", example = "Harry Potter")
+        String bookTitle,
 
         @Schema(description = "Current status of the report", example = "PENDING")
         ReportStatus status,
@@ -53,7 +62,9 @@ public record ReportResponse(
                 report.getId(), report.getTitle(), report.getType(),
                 report.getDescription(), report.getEvidenceUrl(), report.getCreatedAt(),
                 report.getLoan() != null ? report.getLoan().getId() : null,
-                report.getReporter().getId(), report.getTargetUser().getId(),
+                report.getReporter().getId(), report.getReporter().getName(),
+                report.getTargetUser().getId(), report.getTargetUser().getName(),
+                report.getLoan() != null ? report.getLoan().getBook().getTitle() : null,
                 report.getStatus(), report.getModeratorComment(), report.getModeratorVerdict());
     }
 }

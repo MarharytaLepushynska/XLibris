@@ -25,6 +25,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import java.net.URI;
 import java.time.Instant;
@@ -119,6 +120,7 @@ public class LoanReportControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "m@gmail.com", roles = "USER")
     void shouldCreateReportForLoanByOwner() throws Exception {
         LoanReportRequest request = new LoanReportRequest(
                 "Overdue of returning date",
@@ -138,10 +140,14 @@ public class LoanReportControllerTest {
                 .andExpect(jsonPath("$.reporterId").value(ownerId.toString()))
                 .andExpect(jsonPath("$.targetUserId").value(renterId.toString()))
                 .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.type").value("OVERDUE_RETURN"));
+                .andExpect(jsonPath("$.type").value("OVERDUE_RETURN"))
+                .andExpect(jsonPath("$.reporterName").value("Marta"))
+                .andExpect(jsonPath("$.targetUserName").value("Ivan"))
+                .andExpect(jsonPath("$.bookTitle").value("Test Book"));
     }
 
     @Test
+    @WithMockUser(username = "i@gmail.com", roles = "USER")
     void shouldCreateReportForLoanByRenter() throws Exception {
         LoanReportRequest request = new LoanReportRequest(
                 "Owner of book was rude",
@@ -162,6 +168,23 @@ public class LoanReportControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "i@gmail.com", roles = "USER")
+    void shouldReturnForbiddenWhenReportingOnBehalfOfAnotherUser() throws Exception {
+        LoanReportRequest request = new LoanReportRequest(
+                "Fake report",
+                ReportType.DAMAGED_BOOK,
+                "Trying to report as Marta",
+                URI.create("https://example.com/proof.jpg"),
+                ownerId
+        );
+
+        mvc.perform(post("/api/loans/{loanId}/reports", loanId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void shouldGetAllReportsForLoan() throws Exception {
         mvc.perform(get("/api/loans/{loanId}/reports", loanId))
                 .andExpect(status().isOk())
@@ -170,8 +193,11 @@ public class LoanReportControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "o@gmail.com", roles = "USER")
     void shouldReturnBadRequestWhenReporterIsNotParticipantOfLoan() throws Exception {
         UUID thirdPartyUserId = UUID.fromString("550e8400-e29b-41d4-a716-446655449999");
+        userRepository.save(new User(thirdPartyUserId, "Oleh", "Lviv", null, "o@gmail.com",
+                "+380222222222", Instant.now(), Role.USER, "TestPassword", 1.0, 1.0, 0, 0, 0));
 
         LoanReportRequest request = new LoanReportRequest(
                 "Not participant of loan",
@@ -190,6 +216,7 @@ public class LoanReportControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "m@gmail.com", roles = "USER")
     void shouldReturnNotFoundWhenLoanDoesNotExistOnCreate() throws Exception {
         UUID nonExistentLoanId = UUID.fromString("550e8400-e29b-41d4-a716-446655440099");
 

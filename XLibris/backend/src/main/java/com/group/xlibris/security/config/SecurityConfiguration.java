@@ -103,16 +103,19 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.DELETE, "/api/users/*")
                         .hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.POST, "/api/loans/*/reports")
+                        .hasRole("USER")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/reports",
-                                "/api/reports/*")
-                        .hasRole("MODERATOR")
+                                "/api/reports/*",
+                                "/api/loans/*/reports")
+                        .hasAnyRole("MODERATOR", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH,
                                 "/api/reports/*/review",
                                 "/api/reports/*/resolution")
                         .hasRole("MODERATOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/*")
-                        .hasRole("MODERATOR")
+                        .hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.PATCH, "/api/users/*/status")
                         .hasAnyRole("ADMIN", "MODERATOR")
