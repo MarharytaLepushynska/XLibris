@@ -83,3 +83,20 @@ export function updateBook(accessToken: string, id: string, payload: BookPayload
 export function recognizeBook(accessToken: string, file: File, signal?: AbortSignal) {
     return uploadFile<BookSuggestion>('/api/ai/book-recognition', file, {accessToken, signal})
 }
+
+export type BookOwner = {
+    name: string
+    city: string | null
+    ownerRating: number | null
+}
+
+export function getBookOwner(
+    accessToken: string,
+    ownerId: string,
+    signal: AbortSignal,
+) {
+    return requestJson<BookOwner>(
+        `/api/users/${encodeURIComponent(ownerId)}`,
+        {accessToken, signal},
+    )
+}

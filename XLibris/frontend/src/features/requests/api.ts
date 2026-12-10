@@ -35,3 +35,19 @@ export function updateRequest(
     { accessToken, method: 'PATCH', body: { status } },
   )
 }
+
+export function createBookRequest(
+  accessToken: string,
+  bookId: string,
+  requesterId: string,
+  desiredDurationDays: number,
+) {
+  return requestJson<{ id: string; status: RequestStatus }>(
+    `/api/book-requests/${encodeURIComponent(bookId)}`,
+    {
+      accessToken,
+      method: 'POST',
+      body: { requesterId, desiredDurationDays },
+    },
+  )
+}

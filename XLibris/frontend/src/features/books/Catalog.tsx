@@ -3,6 +3,7 @@ import {ApiError} from '../../api/client'
 import {getAccountStatus, hasUserRole, type AccountStatus, getCurrentUser} from '../auth/api'
 import {getBooks, type Book} from './api'
 import {BookForm} from './BookForm'
+import {BorrowDialog} from './BorrowingDialog'
 import './Catalog.css'
 
 type CatalogProps = {
@@ -26,7 +27,7 @@ function chipClass(active: boolean) {
     return active ? 'filter-chip filter-chip-active' : 'filter-chip'
 }
 
-function BookCard({book, onEdit}: { book: Book, onEdit?: () => void }) {
+function BookCard({book, onEdit, onBorrow}: { book: Book, onEdit?: () => void, onBorrow?: () => void }) {
 
     return (
         <article className="book-card">
@@ -67,12 +68,19 @@ function BookCard({book, onEdit}: { book: Book, onEdit?: () => void }) {
                 </button>
             )}
 
+            {onBorrow && (
+                <button className="book-borrow" type="button" onClick={onBorrow}>
+                    Позичити
+                </button>
+            )}
+
         </article>
     )
 }
 
-function CatalogSection({title, books, emptyText, onEdit}: {
-    title: string; books: Book[]; emptyText: string; onEdit?: (book: Book) => void
+function CatalogSection({title, books, emptyText, onEdit, onBorrow}: {
+    title: string; books: Book[]; emptyText: string; onEdit?: (book: Book) => void,
+    onBorrow?: (book: Book) => void
 }) {
     return (
         <section className="catalog-section" aria-label={title}>
@@ -81,7 +89,16 @@ function CatalogSection({title, books, emptyText, onEdit}: {
             {books.length > 0 ? (
                 <div className="book-grid">
                     {books.map(book => (
-                        <BookCard key={book.id} book={book} onEdit={onEdit ? () => onEdit(book) : undefined}/>
+                        <BookCard
+                            key={book.id}
+                            book={book}
+                            onEdit={onEdit ? () => onEdit(book) : undefined}
+                            onBorrow={
+                                onBorrow && book.status !== 'BLOCKED'
+                                ? () => onBorrow(book)
+                                : undefined
+                            }
+                        />
                     ))}
                 </div>
             ) : (
@@ -104,6 +121,9 @@ export function Catalog({accessToken, onUnauthorized}: CatalogProps) {
     const [reloadToken, setReloadToken] = useState(0)
     const [isFormOpen, setFormOpen] = useState(false)
     const [editedBook, setEditedBook] = useState<Book | null>(null)
+
+    const [borrowedBook, setBorrowedBook] = useState<Book | null>(null)
+    const [borrowNotice, setBorrowNotice] = useState('')
 
     useEffect(() => {
         const controller = new AbortController()
@@ -187,6 +207,10 @@ export function Catalog({accessToken, onUnauthorized}: CatalogProps) {
             <main className="catalog-main">
                 <header className="catalog-heading">
                     <h1>Каталог книг</h1>
+                    {borrowNotice && (
+                        <p className="alert borrow-success" role="status">{borrowNotice}</p>
+                    )}
+                    
                     {canCreate && (
                         <button
                             className="button catalog-add"
@@ -315,10 +339,28 @@ export function Catalog({accessToken, onUnauthorized}: CatalogProps) {
                             emptyText={isFiltering
                                 ? 'За цими умовами нічого не знайдено.'
                                 : 'Інших книг поки немає.'}
+                            onBorrow={canCreate && userId ? book => {
+                                setBorrowNotice('')
+                                setBorrowedBook(book)
+                            } : undefined}
                         />
                     </>
                 )}
             </main>
+
+            {borrowedBook && userId && (
+                <BorrowDialog
+                    book={borrowedBook}
+                    accessToken={accessToken}
+                    requesterId={userId}
+                    onClose={() => setBorrowedBook(null)}
+                    onUnauthorized={onUnauthorized}
+                    onCreated={() => {
+                        setBorrowedBook(null)
+                        setBorrowNotice('Запит надіслано.')
+                    }}
+                />
+            )}
 
             {isFormOpen && userId && (
                 <BookForm
@@ -329,7 +371,6 @@ export function Catalog({accessToken, onUnauthorized}: CatalogProps) {
                     onSaved={handleSaved}
                 />
             )}
-
         </div>
     )
 }

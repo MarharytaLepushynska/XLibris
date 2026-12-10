@@ -73,7 +73,14 @@ public class BookRequestController {
     })
     @AuditRequest("BOOK_REQUEST_CREATE")
     public ResponseEntity<BookRequestResponse> create(@Valid @RequestBody BookRequestCreate request,
-                                                    @PathVariable UUID bookId) {
+                                                    @PathVariable UUID bookId, Authentication authentication) {
+        UUID requesterId = userService.getUserByEmail(authentication.getName());
+        if (!requesterId.equals(request.requesterId())) {
+            throw new AccessDeniedException(
+                    "Requester must match the authenticated user"
+            );
+        }
+
         BookRequestResponse response = service.create(request.toCommand(bookId));
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")

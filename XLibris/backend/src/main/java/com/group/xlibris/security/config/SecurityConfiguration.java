@@ -124,6 +124,8 @@ public class SecurityConfiguration {
                         .hasRole("USER")
                         .requestMatchers(HttpMethod.PATCH, "/api/book-requests/*")
                         .hasRole("USER")
+                        .requestMatchers(HttpMethod.POST, "/api/book-requests/*")
+                        .hasRole("USER")
 
                         .anyRequest().authenticated())
 
