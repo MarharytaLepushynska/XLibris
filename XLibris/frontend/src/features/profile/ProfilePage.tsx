@@ -26,9 +26,23 @@ const defaultProfile: ProfileData = {
     photoURL: '',
 }
 
+type ServerProfile = Awaited<ReturnType<typeof getMyProfile>>
+
+function mapServerProfile(serverProfile: ServerProfile): ProfileData {
+    return {
+        name: serverProfile.name ?? '',
+        email: serverProfile.email ?? '',
+        phone: serverProfile.phone ?? '',
+        city: serverProfile.city ?? '',
+        photoURL: serverProfile.photoURL ?? '',
+    }
+}
+
 type ProfilePageProps = {
     accessToken: string
     onUnauthorized: () => void
+    initialProfile: ServerProfile | null
+    onProfileUpdated: (profile: ServerProfile) => void
     theme: ThemeMode
     palette: Palette
     onThemeChange: (theme: ThemeMode) => void
@@ -61,23 +75,40 @@ const palettes: { id: Palette; name: string; colors: string[] }[] = [
 export function ProfilePage({
                                 accessToken,
                                 onUnauthorized,
+                                initialProfile,
+                                onProfileUpdated,
                                 theme,
                                 palette,
                                 onThemeChange,
                                 onPaletteChange,
                             }: ProfilePageProps) {
-    const [profile, setProfile] = useState<ProfileData>(defaultProfile)
-    const [originalProfile, setOriginalProfile] =
-        useState<ProfileData>(defaultProfile)
+    const [profile, setProfile] = useState<ProfileData>(
+        () => initialProfile
+            ? mapServerProfile(initialProfile)
+            : defaultProfile,
+    )
 
-    const [profileId, setProfileId] = useState('')
-    const [isLoading, setIsLoading] = useState(true)
+    const [originalProfile, setOriginalProfile] = useState<ProfileData>(
+        () => initialProfile
+            ? mapServerProfile(initialProfile)
+            : defaultProfile,
+    )
+
+    const [profileId, setProfileId] = useState(
+        () => initialProfile?.id ?? '',
+    )
+
+    const [isLoading, setIsLoading] = useState(!initialProfile)
     const [isSaving, setIsSaving] = useState(false)
     const [saved, setSaved] = useState(false)
     const [error, setError] = useState('')
     const [photoError, setPhotoError] = useState(false)
 
     useEffect(() => {
+        if (initialProfile) {
+            return
+        }
+
         let active = true
         const controller = new AbortController()
 
@@ -93,18 +124,12 @@ export function ProfilePage({
 
                 if (!active) return
 
+                const loadedProfile = mapServerProfile(serverProfile)
+
                 setProfileId(serverProfile.id)
-
-                const loadedProfile: ProfileData = {
-                    name: serverProfile.name ?? '',
-                    email: serverProfile.email ?? '',
-                    phone: serverProfile.phone ?? '',
-                    city: serverProfile.city ?? '',
-                    photoURL: serverProfile.photoURL ?? '',
-                }
-
                 setProfile(loadedProfile)
                 setOriginalProfile(loadedProfile)
+                onProfileUpdated(serverProfile)
             } catch (cause) {
                 if (
                     !active ||
@@ -135,7 +160,12 @@ export function ProfilePage({
             active = false
             controller.abort()
         }
-    }, [accessToken, onUnauthorized])
+    }, [
+        accessToken,
+        onUnauthorized,
+        initialProfile,
+        onProfileUpdated,
+    ])
 
     function updateField(field: keyof ProfileData, value: string) {
         setProfile(current => ({
