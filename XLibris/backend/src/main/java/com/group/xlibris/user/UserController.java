@@ -183,4 +183,16 @@ public class UserController {
                 )
         );
     }
+
+
+    @PostMapping("/me/password")
+    @Operation(summary = "Change current user's password")
+    public ResponseEntity<Void> changeMyPassword(
+            @AuthenticationPrincipal UserDetails principal,
+            @Valid @RequestBody ChangePasswordRequest request
+    ) {
+        userService.changePassword(principal.getUsername(), request);
+        return ResponseEntity.noContent().build();
+    }
+
 }

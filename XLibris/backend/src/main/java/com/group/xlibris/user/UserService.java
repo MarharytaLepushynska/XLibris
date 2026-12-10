@@ -1,10 +1,10 @@
+
 package com.group.xlibris.user;
 
 import com.group.xlibris.user.dto.*;
 import com.group.xlibris.user.internal.CreateUserCommand;
 import com.group.xlibris.user.internal.UpdateUserCommand;
 import com.group.xlibris.user.internal.UserUpdateAdminCommand;
-
 
 import java.util.List;
 import java.util.UUID;
@@ -32,4 +32,6 @@ public interface UserService {
             String email,
             UserPreferencesRequest request
     );
+
+    void changePassword(String email, ChangePasswordRequest request);
 }
