@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import {
     getMyProfile,
     updateUserProfile,
+    changeMyPassword,
 } from './api'
 import './ProfilePage.css'
 
@@ -103,6 +104,14 @@ export function ProfilePage({
     const [saved, setSaved] = useState(false)
     const [error, setError] = useState('')
     const [photoError, setPhotoError] = useState(false)
+
+    const [currentPassword, setCurrentPassword] = useState('')
+    const [newPassword, setNewPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
+    const [showPasswords, setShowPasswords] = useState(false)
+    const [isChangingPassword, setIsChangingPassword] = useState(false)
+    const [passwordMessage, setPasswordMessage] = useState('')
+    const [passwordError, setPasswordError] = useState('')
 
     useEffect(() => {
         if (initialProfile) {
@@ -252,6 +261,57 @@ export function ProfilePage({
         }
     }
 
+    async function handlePasswordChange(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+
+        if (isChangingPassword) return
+
+        setPasswordMessage('')
+        setPasswordError('')
+
+        if (newPassword.length < 8) {
+            setPasswordError('Новий пароль має містити щонайменше 8 символів.')
+            return
+        }
+
+        if (newPassword !== confirmPassword) {
+            setPasswordError('Повторний пароль введено неправильно.')
+            return
+        }
+
+        if (currentPassword === newPassword) {
+            setPasswordError('Новий пароль має відрізнятися від поточного.')
+            return
+        }
+
+        setIsChangingPassword(true)
+
+        try {
+            await changeMyPassword(
+                { currentPassword, newPassword },
+                accessToken,
+            )
+
+            setCurrentPassword('')
+            setNewPassword('')
+            setConfirmPassword('')
+            setPasswordMessage('Пароль успішно змінено.')
+        } catch (cause) {
+            if (cause instanceof ApiError && cause.status === 401) {
+                onUnauthorized()
+                return
+            }
+
+            setPasswordError(
+                cause instanceof Error
+                    ? cause.message
+                    : 'Не вдалося змінити пароль. Спробуй ще раз.',
+            )
+        } finally {
+            setIsChangingPassword(false)
+        }
+    }
+
     function cancelEditing() {
         setProfile(originalProfile)
         setSaved(false)
@@ -310,7 +370,6 @@ export function ProfilePage({
                             {profile.city || 'Місто не вказано'}
                         </div>
                     </div>
-
                 </section>
 
                 {isLoading && (
@@ -594,15 +653,101 @@ export function ProfilePage({
 
                             <div className="security-info">
                                 <span className="security-icon">⌑</span>
-
                                 <div>
-                                    <strong>Пароль та безпека</strong>
-                                    <p>
-                                        Зміна пароля буде доступна після
-                                        підключення акаунта.
-                                    </p>
+                                    <strong>Оновлення пароля</strong>
+                                    <p>Використай поточний пароль, щоб встановити новий.</p>
                                 </div>
                             </div>
+
+                            <form className="password-form" onSubmit={handlePasswordChange}>
+                                <label className="profile-field">
+                                    <span>Поточний пароль</span>
+                                    <input
+                                        type={showPasswords ? 'text' : 'password'}
+                                        autoComplete="current-password"
+                                        value={currentPassword}
+                                        onChange={event => {
+                                            setCurrentPassword(event.target.value)
+                                            setPasswordError('')
+                                            setPasswordMessage('')
+                                        }}
+                                        required
+                                        disabled={isChangingPassword}
+                                    />
+                                </label>
+
+                                <label className="profile-field">
+                                    <span>Новий пароль</span>
+                                    <input
+                                        type={showPasswords ? 'text' : 'password'}
+                                        autoComplete="new-password"
+                                        value={newPassword}
+                                        onChange={event => {
+                                            setNewPassword(event.target.value)
+                                            setPasswordError('')
+                                            setPasswordMessage('')
+                                        }}
+                                        minLength={8}
+                                        required
+                                        disabled={isChangingPassword}
+                                    />
+                                </label>
+
+                                <label className="profile-field">
+                                    <span>Повтор нового пароля</span>
+                                    <input
+                                        type={showPasswords ? 'text' : 'password'}
+                                        autoComplete="new-password"
+                                        value={confirmPassword}
+                                        onChange={event => {
+                                            setConfirmPassword(event.target.value)
+                                            setPasswordError('')
+                                            setPasswordMessage('')
+                                        }}
+                                        minLength={8}
+                                        required
+                                        disabled={isChangingPassword}
+                                    />
+                                </label>
+
+                                <div className="password-visibility">
+                                    <label htmlFor="show-passwords">
+                                        <input
+                                            id="show-passwords"
+                                            type="checkbox"
+                                            checked={showPasswords}
+                                            onChange={event => setShowPasswords(event.target.checked)}
+                                            disabled={isChangingPassword}
+                                        />
+                                        <span>Показати паролі</span>
+                                    </label>
+                                </div>
+
+                                {passwordError && (
+                                    <p className="password-feedback password-feedback--error" role="alert">
+                                        {passwordError}
+                                    </p>
+                                )}
+
+                                {passwordMessage && (
+                                    <p className="password-feedback password-feedback--success" role="status">
+                                        {passwordMessage}
+                                    </p>
+                                )}
+
+                                <button
+                                    className="profile-primary-button password-submit"
+                                    type="submit"
+                                    disabled={
+                                        isChangingPassword ||
+                                        !currentPassword ||
+                                        !newPassword ||
+                                        !confirmPassword
+                                    }
+                                >
+                                    {isChangingPassword ? 'Змінюємо…' : 'Змінити пароль'}
+                                </button>
+                            </form>
                         </section>
                     </aside>
                 </div>
