@@ -13,6 +13,8 @@ import com.group.xlibris.genre.Genre;
 import com.group.xlibris.genre.GenreService;
 import com.group.xlibris.user.User;
 import com.group.xlibris.user.UserService;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -53,6 +55,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @Cacheable("books")
     public List<BookResponse> getAllBooks() {
 
         log.debug("Fetching all books");
@@ -80,7 +83,10 @@ public class BookServiceImpl implements BookService {
         return bookRepository.getReferenceById(id);
     }
 
+
+
     @Override
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public BookResponse createBook(BookRequest request) {
         UUID id = UUID.randomUUID();
         User owner = userService.getEntityById(request.ownerId());
@@ -113,6 +119,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public BookResponse updateBook(
             UUID id,
             BookRequest request,
@@ -160,6 +167,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public void deleteBook(UUID id) {
         if (!bookRepository.existsById(id)) {
             throw new NotFoundException(
@@ -181,6 +189,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public void blockBook(UUID id) {
         Book book = getBook(id);
 
@@ -199,6 +208,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public void unblockBook(UUID id) {
         Book book = getBook(id);
 
@@ -216,6 +226,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public void changeStatus(UUID id, BookStatus targetStatus) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() ->
@@ -253,6 +264,11 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @CacheEvict(
+            cacheNames = {"books", "bookCards"},
+            allEntries = true,
+            condition = "#requestStatus == T(com.group.xlibris.common.BookRequestStatus).FULFILLED"
+    )
     public void recalculateAndSaveBookStatus(
             UUID bookId,
             BookRequestStatus requestStatus) {
@@ -266,6 +282,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public void markAvailableAfterReturn(UUID bookId) {
         Book book = getBook(bookId);
         if (book.getStatus() != BookStatus.BORROWED) {
@@ -283,7 +300,10 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable("bookCards")
     public List<BookCardView> getAllBookCards() {
+        log.debug("Fetching book cards from database");
+
         return bookRepository.findAllForCards()
                 .stream()
                 .map(this::toCardView)
@@ -291,6 +311,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    @CacheEvict(cacheNames = {"books", "bookCards"}, allEntries = true)
     public void deleteBook(UUID id, UUID currentUserId) {
         Book book = getBook(id);
 
