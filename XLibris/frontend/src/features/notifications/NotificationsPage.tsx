@@ -489,7 +489,7 @@ export function NotificationsPage({
                             </header>
 
                             <p className="notification-message">
-                                {notification.message}
+                                {translateMessage(notification.message)}
                             </p>
                             {(notification.type === 'FEEDBACK_REQUESTED'
                                 || notification.type === 'FEEDBACK_RECEIVED') && (

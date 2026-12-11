@@ -15,6 +15,7 @@ import com.group.xlibris.report.internal.command.UpdateReportCommand;
 import com.group.xlibris.user.UserService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,6 +71,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @Transactional
     public ReportResponse createReportForLoan(UUID loanId, CreateLoanReportCommand command) {
         LoanResponse loanDto = loanService.getLoanById(loanId);
 
@@ -106,6 +108,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @Transactional
     public ReportResponse createReportStandalone(CreateReportCommand command) {
         User reporterProxy = userService.getUserReferenceById(command.reporterId());
         User targetUserProxy = userService.getUserReferenceById(command.targetUserId());
@@ -163,6 +166,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
+    @Transactional
     public ReportResponse resolveReport(UUID id, ResolveReportCommand command) {
         Report report = reportRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException(REPORT_NOT_FOUND.formatted(id)));
