@@ -544,6 +544,7 @@ export function Catalog({
                     book={editedBook}
                     onClose={() => setFormOpen(false)}
                     onSaved={handleSaved}
+                    onDeleted={handleSaved}
                 />
             )}
 

@@ -14,6 +14,7 @@ import com.group.xlibris.genre.GenreService;
 import com.group.xlibris.user.User;
 import com.group.xlibris.user.UserService;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
 import org.slf4j.Logger;
@@ -287,6 +288,24 @@ public class BookServiceImpl implements BookService {
                 .stream()
                 .map(this::toCardView)
                 .toList();
+    }
+
+    @Override
+    public void deleteBook(UUID id, UUID currentUserId) {
+        Book book = getBook(id);
+
+        if (currentUserId == null || !book.getOwner().getId().equals(currentUserId)) {
+            throw new AccessDeniedException("You can only delete your own books");
+        }
+
+        try {
+            bookRepository.delete(book);
+            bookRepository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            throw new BookInUseException("Book has requests or loans and cannot be deleted");
+        }
+
+        log.info("Book with id={} was deleted", id);
     }
 
     private BookResponse toResponse(Book book) {

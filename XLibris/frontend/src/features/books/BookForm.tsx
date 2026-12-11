@@ -10,7 +10,7 @@ import {
     updateBook,
     type Book,
     type BookPayload,
-    type NamedEntity,
+    type NamedEntity, deleteBook,
 } from './api'
 import './BookForm.css'
 
@@ -20,9 +20,10 @@ type BookFormProps = {
     book: Book | null
     onClose: () => void
     onSaved: () => void
+    onDeleted: () => void
 }
 
-export function BookForm({accessToken, userId, book, onClose, onSaved}: BookFormProps) {
+export function BookForm({accessToken, userId, book, onClose, onSaved, onDeleted}: BookFormProps) {
     const isEdit = book !== null
 
     const [title, setTitle] = useState(book?.title ?? '')
@@ -37,6 +38,8 @@ export function BookForm({accessToken, userId, book, onClose, onSaved}: BookForm
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
     const [formError, setFormError] = useState<string | null>(null)
     const [isSaving, setSaving] = useState(false)
+    const [confirmDelete, setConfirmDelete] = useState(false)
+    const [isDeleting, setDeleting] = useState(false)
 
     const [aiMessage, setAiMessage] = useState<string | null>(null)
     const [isRecognizing, setRecognizing] = useState(false)
@@ -140,6 +143,27 @@ export function BookForm({accessToken, userId, book, onClose, onSaved}: BookForm
             setFormError(error instanceof ApiError ? error.message : 'Не вдалося зберегти книгу.')
         } finally {
             setSaving(false)
+        }
+    }
+
+    async function handleDelete() {
+        if (!book) return
+
+        setDeleting(true)
+        setFormError(null)
+
+        try {
+            await deleteBook(accessToken, book.id)
+            onDeleted()
+        } catch (error) {
+            setConfirmDelete(false)
+            setFormError(
+                error instanceof ApiError && error.status === 409
+                    ? 'Цю книгу не можна видалити: з нею вже пов’язані запити або позики.'
+                    : error instanceof ApiError ? error.message : 'Не вдалося видалити книгу.',
+            )
+        } finally {
+            setDeleting(false)
         }
     }
 
@@ -298,13 +322,44 @@ export function BookForm({accessToken, userId, book, onClose, onSaved}: BookForm
                     {formError && <p className="alert alert-error" role="alert">{formError}</p>}
 
                     <div className="form-actions">
-                        <button className="form-cancel" type="button" onClick={onClose}>
-                            Скасувати
-                        </button>
+                        {confirmDelete ? (
+                            <>
+                                <span className="form-delete-question">Видалити книгу назавжди?</span>
+                                <button
+                                    className="form-cancel"
+                                    type="button"
+                                    disabled={isDeleting}
+                                    onClick={() => setConfirmDelete(false)}
+                                >
+                                    Ні, залишити
+                                </button>
+                                <button
+                                    className="form-delete form-delete-confirm"
+                                    type="button"
+                                    disabled={isDeleting}
+                                    onClick={() => void handleDelete()}
+                                >
+                                    {isDeleting ? 'Видаляємо…' : 'Так, видалити'}
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                {isEdit && (
+                                    <button className="form-delete" type="button"
+                                            onClick={() => setConfirmDelete(true)}>
+                                        Видалити книгу
+                                    </button>
+                                )}
 
-                        <button className="button form-save" type="submit" disabled={isSaving}>
-                            {isSaving ? 'Зберігаємо…' : isEdit ? 'Зберегти' : 'Додати книгу'}
-                        </button>
+                                <button className="form-cancel" type="button" onClick={onClose}>
+                                    Скасувати
+                                </button>
+
+                                <button className="button form-save" type="submit" disabled={isSaving}>
+                                    {isSaving ? 'Зберігаємо…' : isEdit ? 'Зберегти' : 'Додати книгу'}
+                                </button>
+                            </>
+                        )}
                     </div>
                 </form>
             </div>

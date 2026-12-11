@@ -166,6 +166,47 @@
     transform: translateY(1px);
 }
 
+.form-delete {
+    margin-right: auto;
+    padding: 14px 24px;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    background: transparent;
+    color: #a6534d;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.form-delete:hover:not(:disabled) {
+    border-color: #a6534d;
+    background: var(--error-bg);
+}
+
+.form-delete-confirm {
+    margin-right: 0;
+    background: #a6534d;
+    color: #fffaf4;
+}
+
+.form-delete-confirm:hover:not(:disabled) {
+    background: #8e4440;
+    color: #fffaf4;
+}
+
+.form-delete:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.form-delete-question {
+    align-self: center;
+    margin-right: auto;
+    color: var(--text);
+    font-weight: 700;
+}
+
 @media (max-width: 700px) {
     .modal-backdrop {
         padding: 16px;

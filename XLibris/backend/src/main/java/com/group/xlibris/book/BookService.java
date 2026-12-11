@@ -36,4 +36,6 @@ public interface BookService {
 
     List<BookCardView> getAllBookCards();
 
+    void deleteBook(UUID id, UUID currentUserId);
+
 }

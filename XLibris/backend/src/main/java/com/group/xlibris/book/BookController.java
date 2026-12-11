@@ -106,4 +106,16 @@ public class BookController {
     public ResponseEntity<List<BookCardView>> getAllBookCards() {
         return ResponseEntity.ok(bookService.getAllBookCards());
     }
+
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Book successfully deleted"),
+            @ApiResponse(responseCode = "403", description = "Only the owner can delete the book"),
+            @ApiResponse(responseCode = "404", description = "Book not found"),
+            @ApiResponse(responseCode = "409", description = "Book has requests or loans")
+    })
+    public ResponseEntity<Void> deleteBook(@PathVariable UUID id, Authentication authentication) {
+        UUID currentUserId = userService.getUserByEmail(authentication.getName());
+        bookService.deleteBook(id, currentUserId);
+        return ResponseEntity.noContent().build();
+    }
 }

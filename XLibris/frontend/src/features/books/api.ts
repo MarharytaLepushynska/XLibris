@@ -100,3 +100,10 @@ export function getBookOwner(
         {accessToken, signal},
     )
 }
+
+export function deleteBook(accessToken: string, id: string) {
+    return requestJson<void>(`/api/v1/books/${id}`, {
+        method: 'DELETE',
+        accessToken,
+    })
+}

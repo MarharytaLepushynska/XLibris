@@ -2,14 +2,11 @@ package com.group.xlibris.book.service;
 
 import com.group.xlibris.author.Author;
 import com.group.xlibris.author.AuthorService;
-import com.group.xlibris.book.BookBlockedEvent;
+import com.group.xlibris.book.*;
 import com.group.xlibris.book.dto.BookRequest;
 import com.group.xlibris.book.dto.BookResponse;
-import com.group.xlibris.book.Book;
-import com.group.xlibris.book.BookStatus;
-import com.group.xlibris.book.InvalidBookStateTransitionException;
-import com.group.xlibris.book.BookRepository;
 import com.group.xlibris.book.internal.strategy.BookStateTransitionStrategy;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import com.group.xlibris.common.BookRequestStatus;
 import com.group.xlibris.common.NotFoundException;
@@ -334,29 +331,42 @@ class BookServiceImplTest {
     }
 
     @Test
-    void deleteBook_shouldDeleteBook_whenBookExists() {
+    void deleteBook_shouldDeleteBook_whenOwnerDeletes() {
+        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
 
-        when(bookRepository.existsById(bookId))
-                .thenReturn(true);
+        bookService.deleteBook(bookId, ownerId);
 
-        bookService.deleteBook(bookId);
-
-        verify(bookRepository).existsById(bookId);
-        verify(bookRepository).deleteById(bookId);
+        verify(bookRepository).delete(book);
     }
 
     @Test
     void deleteBook_shouldThrowException_whenBookDoesNotExist() {
+        when(bookRepository.findById(bookId)).thenReturn(Optional.empty());
 
-        when(bookRepository.existsById(bookId))
-                .thenReturn(false);
-
-        assertThatThrownBy(() -> bookService.deleteBook(bookId))
+        assertThatThrownBy(() -> bookService.deleteBook(bookId, ownerId))
                 .isInstanceOf(NotFoundException.class)
                 .hasMessageContaining("Book");
 
-        verify(bookRepository).existsById(bookId);
-        verify(bookRepository, never()).deleteById(any());
+        verify(bookRepository, never()).delete(any(Book.class));
+    }
+
+    @Test
+    void deleteBook_shouldThrowAccessDenied_whenNotOwner() {
+        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
+
+        assertThatThrownBy(() -> bookService.deleteBook(bookId, UUID.randomUUID()))
+                .isInstanceOf(AccessDeniedException.class);
+
+        verify(bookRepository, never()).delete(any(Book.class));
+    }
+
+    @Test
+    void deleteBook_shouldThrowBookInUse_whenBookHasHistory() {
+        when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
+        doThrow(new DataIntegrityViolationException("fk")).when(bookRepository).flush();
+
+        assertThatThrownBy(() -> bookService.deleteBook(bookId, ownerId))
+                .isInstanceOf(BookInUseException.class);
     }
 
 

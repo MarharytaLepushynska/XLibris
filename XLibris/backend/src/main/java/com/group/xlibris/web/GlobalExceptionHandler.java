@@ -3,6 +3,7 @@ package com.group.xlibris.web;
 import com.group.xlibris.audit.AuditAspect;
 import com.group.xlibris.audit.AuditLogService;
 import com.group.xlibris.audit.AuditRequest;
+import com.group.xlibris.book.BookInUseException;
 import com.group.xlibris.bookRequest.DuplicateBookRequestException;
 import com.group.xlibris.bookRequest.InvalidBookRequestStateException;
 import com.group.xlibris.bookRequest.InvalidBookStateException;
@@ -477,5 +478,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(problem);
+    }
+
+    @ExceptionHandler(BookInUseException.class)
+    public ResponseEntity<ProblemDetail> handleBookInUseException(BookInUseException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        problem.setTitle("Book is in use");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 }
