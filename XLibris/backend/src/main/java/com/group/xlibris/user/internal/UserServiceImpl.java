@@ -25,6 +25,8 @@ public class UserServiceImpl implements UserService {
 
 
     private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
+    private static final String USER_NOT_FOUND = "User not found";
+
     private final PasswordEncoder passwordEncoder;
 
     public UserServiceImpl(UserRepository userRepository, UserLoanCheck userLoanCheck, PasswordEncoder passwordEncoder) {
@@ -84,7 +86,7 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(command.password()));
         User saved = userRepository.save(user);
         log.info("User with id={} was created", saved.getId());
-        log.info("Demo encoded password: {}", passwordEncoder.encode("demo-password"));
+        log.atInfo().addArgument(() -> passwordEncoder.encode("demo-password")).log("Demo encoded password: {}");
         return UserResponse.from(saved);
     }
 
@@ -156,13 +158,13 @@ public class UserServiceImpl implements UserService {
         return userRepository.findByEmail(email)
                 .map(User::getId)
                 .orElseThrow(() ->
-                        new NotFoundException("User not found"));
+                        new NotFoundException(USER_NOT_FOUND));
     }
 
     @Override
     public AccountStatus getAccountStatus(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(USER_NOT_FOUND));
 
         return user.getAccountStatus();
     }
@@ -210,7 +212,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public MyProfileResponse getMyProfile(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(USER_NOT_FOUND));
 
         return MyProfileResponse.from(user);
     }
@@ -222,7 +224,7 @@ public class UserServiceImpl implements UserService {
             UserPreferencesRequest request
     ) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(USER_NOT_FOUND));
 
         user.updatePreferences(
                 request.themeMode(),
@@ -241,7 +243,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void changePassword(String email, ChangePasswordRequest request) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException(USER_NOT_FOUND));
 
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
             throw new IllegalArgumentException("Поточний пароль неправильний.");

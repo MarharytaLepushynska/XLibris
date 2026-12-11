@@ -1,5 +1,8 @@
 .form-title {
-    margin-bottom: 16px;
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto 16px;
+    box-sizing: border-box;
     color: var(--muted);
     font-family: Georgia, serif;
     font-size: clamp(28px, 3vw, 42px);
@@ -7,7 +10,10 @@
 }
 
 .edit-form-card {
-    max-width: 760px;
+    width: 100%;
+    max-width: 820px;
+    margin-inline: auto;
+    box-sizing: border-box;
     padding: 32px;
     border: 2px solid var(--border);
     border-radius: 24px;
@@ -78,7 +84,7 @@
     font: inherit;
     font-weight: 700;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 0.2s, color 0.2s, filter 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .ai-recognition-button:hover {
@@ -97,6 +103,7 @@
 }
 
 .ai-recognition-message {
+    display: block;
     margin: 0;
 }
 
@@ -128,7 +135,7 @@
     font-weight: 700;
     text-decoration: none;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background-color 0.2s, filter 0.2s, transform 0.2s;
 }
 
 .cancel-button {
@@ -168,16 +175,16 @@
     }
 }
 
-.form-title {
-    width: 100%;
-    max-width: 820px;
-    margin: 0 auto 16px;
-    box-sizing: border-box;
-}
+@media (prefers-reduced-motion: reduce) {
+    .ai-recognition-button,
+    .cancel-button,
+    .save-button {
+        transition: none;
+    }
 
-.edit-form-card {
-    width: 100%;
-    max-width: 820px;
-    margin-inline: auto;
-    box-sizing: border-box;
+    .ai-recognition-button:active,
+    .cancel-button:active,
+    .save-button:active {
+        transform: none;
+    }
 }

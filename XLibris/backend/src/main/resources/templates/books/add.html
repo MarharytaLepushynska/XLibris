@@ -61,6 +61,7 @@
                         </button>
                     </div>
 
+                    <label for="coverImage" hidden>Book cover image</label>
                     <input type="file"
                            id="coverImage"
                            accept="image/*"
@@ -89,9 +90,7 @@
                        th:errors="*{authorName}">
                     </p>
 
-                    <small id="aiRecognitionMessage"
-                           role="status"
-                           aria-live="polite"></small>
+                    <small><output id="aiRecognitionMessage"></output></small>
 
                 </div>
 

@@ -57,6 +57,7 @@
                         </button>
                     </div>
 
+                    <label for="coverImage" hidden>Book cover image</label>
                     <input type="file"
                            id="coverImage"
                            accept="image/*"
@@ -87,11 +88,7 @@
 
                 </div>
 
-                <p id="aiRecognitionMessage"
-                   class="ai-recognition-message"
-                   role="status"
-                   aria-live="polite">
-                </p>
+                <output id="aiRecognitionMessage" class="ai-recognition-message"></output>
 
                 <!-- Existing genre -->
                 <div class="form-group">

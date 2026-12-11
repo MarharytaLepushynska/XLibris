@@ -109,7 +109,7 @@ public class AuditIntegrationTest {
         assertThat(response.status()).isEqualTo(BookRequestStatus.APPROVED);
 
         var audit = auditRow();
-        assertThat(audit.get("actor_name")).isEqualTo(ownerEmail);
+        assertThat(audit).containsEntry("actor_name", ownerEmail);
         assertThat(audit.get("method_name")).asString().contains("updateStatus");
         assertThat(audit.get("time_stamp")).isNotNull();
         assertThat(audit.get("exception")).isNull();
@@ -128,18 +128,17 @@ public class AuditIntegrationTest {
     void savesAuditWhenServiceRejectsStatusTransition() {
         authenticateOwner();
 
-        assertThatThrownBy(() -> bookRequestService.updateStatus(
-                new UpdateBookRequestCommand(requestId, ownerId, BookRequestStatus.PENDING)
-        )).isInstanceOf(InvalidBookRequestStateException.class);
+        var command = new UpdateBookRequestCommand(requestId, ownerId, BookRequestStatus.PENDING);
+        assertThatThrownBy(() -> bookRequestService.updateStatus(command))
+                .isInstanceOf(InvalidBookRequestStateException.class);
 
         assertThat(bookRequestService.getById(requestId).status())
                 .isEqualTo(BookRequestStatus.PENDING);
 
         var audit = auditRow();
-        assertThat(audit.get("actor_name")).isEqualTo(ownerEmail);
+        assertThat(audit).containsEntry("actor_name", ownerEmail);
         assertThat(audit.get("method_name")).asString().contains("updateStatus");
-        assertThat(audit.get("exception"))
-                .isEqualTo(InvalidBookRequestStateException.class.getName());
+        assertThat(audit).containsEntry("exception", InvalidBookRequestStateException.class.getName());
         assertThat(audit.get("result")).isNull();
     }
 
@@ -155,11 +154,10 @@ public class AuditIntegrationTest {
                 .isEqualTo(BookRequestStatus.PENDING);
 
         var audit = auditRow();
-        assertThat(audit.get("actor_name")).isEqualTo(ownerEmail);
-        assertThat(audit.get("method_name"))
-                .isEqualTo("BookRequestController.updateStatus");
-        assertThat(audit.get("exception"))
-                .isEqualTo(MethodArgumentNotValidException.class.getName());
+        assertThat(audit)
+                .containsEntry("actor_name", ownerEmail)
+                .containsEntry("method_name", "BookRequestController.updateStatus")
+                .containsEntry("exception", MethodArgumentNotValidException.class.getName());
         assertThat(audit.get("result")).isNull();
 
         var arguments = objectMapper.readTree((String) audit.get("arguments"));

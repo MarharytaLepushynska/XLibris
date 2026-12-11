@@ -139,8 +139,8 @@ class BookRequestServiceImplTest {
         when(userService.getEntityById(borrowerId)).thenReturn(user2);
         when(bookService.getEntityById(book.getId())).thenReturn(book);
 
-        assertThrows(DuplicateBookRequestException.class, () -> service.create(
-                new CreateBookRequestCommand(book.getId(), borrowerId, 14)));
+        var command = new CreateBookRequestCommand(book.getId(), borrowerId, 14);
+        assertThrows(DuplicateBookRequestException.class, () -> service.create(command));
 
         verify(repository, never()).save(any());
     }
@@ -157,8 +157,8 @@ class BookRequestServiceImplTest {
         when(repository.existsByBook_IdAndRequester_IdAndStatusIn(book.getId(), borrowerId,
                 List.of(BookRequestStatus.PENDING, BookRequestStatus.APPROVED))).thenReturn(true);
 
-        assertThrows(DuplicateBookRequestException.class, () -> service.create(
-                new CreateBookRequestCommand(book.getId(), borrowerId, 14)));
+        var command = new CreateBookRequestCommand(book.getId(), borrowerId, 14);
+        assertThrows(DuplicateBookRequestException.class, () -> service.create(command));
 
         verify(repository, never()).save(any());
         verifyNoInteractions(eventPublisher);
@@ -187,9 +187,8 @@ class BookRequestServiceImplTest {
         when(bookService.getBookById(book.getId())).thenReturn(new BookResponse(book.getId(),
                 "Kapitoshka", "some", null, book.getStatus(),
                 ownerId, UUID.randomUUID(), UUID.randomUUID()));
-        assertThrows(InvalidBookStateException.class, () -> service.create(
-                new CreateBookRequestCommand(book.getId(), borrowerId, 14)
-        ));
+        var command = new CreateBookRequestCommand(book.getId(), borrowerId, 14);
+        assertThrows(InvalidBookStateException.class, () -> service.create(command));
         verify(repository, never()).save(any());
         verifyNoInteractions(eventPublisher);
     }
@@ -199,19 +198,16 @@ class BookRequestServiceImplTest {
         when(bookService.getBookById(book.getId())).thenReturn(new BookResponse(book.getId(),
                 "Kapitoshka", "some", null, BookStatus.AVAILABLE,
                 ownerId, UUID.randomUUID(), UUID.randomUUID()));
-        assertThrows(IllegalArgumentException.class, () -> service.create(
-                new CreateBookRequestCommand(book.getId(), ownerId, 14)
-        ));
+        var command = new CreateBookRequestCommand(book.getId(), ownerId, 14);
+        assertThrows(IllegalArgumentException.class, () -> service.create(command));
         verify(repository, never()).save(any());
     }
 
     @Test
     void shouldRejectMissingBook() {
         when(bookService.getBookById(book.getId())).thenThrow(new NotFoundException("Book not found"));
-        assertThrows(NotFoundException.class, () -> service.create(
-                new CreateBookRequestCommand(book.getId(), ownerId, 14)
-
-        ));
+        var command = new CreateBookRequestCommand(book.getId(), ownerId, 14);
+        assertThrows(NotFoundException.class, () -> service.create(command));
         verify(repository, never()).save(any());
     }
 
@@ -262,9 +258,8 @@ class BookRequestServiceImplTest {
     void shouldRejectFulfilledBeforeApproved() {
         request.setStatus(BookRequestStatus.FULFILLED);
         when(repository.findById(request.getId())).thenReturn(Optional.of(request));
-        assertThrows(InvalidBookRequestStateException.class, () -> service.updateStatus(
-                new UpdateBookRequestCommand(request.getId(), borrowerId, BookRequestStatus.FULFILLED)
-        ));
+        var command = new UpdateBookRequestCommand(request.getId(), borrowerId, BookRequestStatus.FULFILLED);
+        assertThrows(InvalidBookRequestStateException.class, () -> service.updateStatus(command));
         verify(repository, never()).save(any());
         verifyNoInteractions(eventPublisher);
     }
@@ -280,9 +275,8 @@ class BookRequestServiceImplTest {
                 "Kapitoshka", "some", null, BookStatus.AVAILABLE,
                 ownerId, UUID.randomUUID(), UUID.randomUUID()));
 
-        assertThrows(AccessDeniedException.class, () -> service.updateStatus(
-                new UpdateBookRequestCommand(request.getId(), UUID.randomUUID(), target)
-        ));
+        var command = new UpdateBookRequestCommand(request.getId(), UUID.randomUUID(), target);
+        assertThrows(AccessDeniedException.class, () -> service.updateStatus(command));
         verify(repository, never()).save(any());
         verifyNoInteractions(eventPublisher);
     }
@@ -295,9 +289,8 @@ class BookRequestServiceImplTest {
         when(bookService.getBookById(book.getId())).thenReturn(new BookResponse(book.getId(),
                 "Kapitoshka", "some", null, book.getStatus(),
                 ownerId, UUID.randomUUID(), UUID.randomUUID()));
-        assertThrows(InvalidBookStateException.class, () -> service.updateStatus(
-                new UpdateBookRequestCommand(request.getId(), ownerId, BookRequestStatus.APPROVED)
-        ));
+        var command = new UpdateBookRequestCommand(request.getId(), ownerId, BookRequestStatus.APPROVED);
+        assertThrows(InvalidBookStateException.class, () -> service.updateStatus(command));
         verify(repository, never()).save(any());
         verifyNoInteractions(eventPublisher);
     }

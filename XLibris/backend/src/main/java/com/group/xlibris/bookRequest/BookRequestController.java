@@ -11,7 +11,6 @@ import com.group.xlibris.common.BookRequestStatus;
 import com.group.xlibris.user.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -41,19 +40,15 @@ public class BookRequestController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get book request by ID", description = "Retrieves detailed information about a specific book request by its id")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Book request successfully retrieved"),
-            @ApiResponse(responseCode = "404", description = "Book request not found")
-    })
+    @ApiResponse(responseCode = "200", description = "Book request successfully retrieved")
+    @ApiResponse(responseCode = "404", description = "Book request not found")
     public ResponseEntity<BookRequestResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(service.getById(id));
     }
 
     @GetMapping
     @Operation(summary = "Get all book requests", description = "Retrieves a paginated and filtered list of book requests by book, requester, or status")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "List of book requests successfully retrieved")
-    })
+    @ApiResponse(responseCode = "200", description = "List of book requests successfully retrieved")
     public ResponseEntity<List<BookRequestResponse>> getAll(@RequestParam(required = false) UUID bookId,
                                                             @RequestParam(required = false) UUID requesterId,
                                                             @RequestParam(required = false) BookRequestStatus status,
@@ -65,12 +60,10 @@ public class BookRequestController {
 
     @PostMapping("/{bookId}")
     @Operation(summary = "Create book request", description = "Submits a new request to borrow a specific book")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Book request successfully created"),
-            @ApiResponse(responseCode = "400", description = "Validation error or invalid request data"),
-            @ApiResponse(responseCode = "422", description = "Invalid book state (for example, book is blocked)"),
-            @ApiResponse(responseCode = "409", description = "Request for this book was already created")
-    })
+    @ApiResponse(responseCode = "201", description = "Book request successfully created")
+    @ApiResponse(responseCode = "400", description = "Validation error or invalid request data")
+    @ApiResponse(responseCode = "422", description = "Invalid book state (for example, book is blocked)")
+    @ApiResponse(responseCode = "409", description = "Request for this book was already created")
     @AuditRequest("BOOK_REQUEST_CREATE")
     public ResponseEntity<BookRequestResponse> create(@Valid @RequestBody BookRequestCreate request,
                                                     @PathVariable UUID bookId, Authentication authentication) {
@@ -92,13 +85,11 @@ public class BookRequestController {
 
     @PatchMapping("/{id}")
     @Operation(summary = "Update book request status", description = "Transitions the status of an existing book request")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Book request status successfully updated"),
-            @ApiResponse(responseCode = "400", description = "Validation error"),
-            @ApiResponse(responseCode = "403", description = "Access denied for this action"),
-            @ApiResponse(responseCode = "422", description = "Invalid state transition or book state"),
-            @ApiResponse(responseCode = "404", description = "Book request not found")
-    })
+    @ApiResponse(responseCode = "200", description = "Book request status successfully updated")
+    @ApiResponse(responseCode = "400", description = "Validation error")
+    @ApiResponse(responseCode = "403", description = "Access denied for this action")
+    @ApiResponse(responseCode = "422", description = "Invalid state transition or book state")
+    @ApiResponse(responseCode = "404", description = "Book request not found")
     @AuditRequest("BOOK_REQUEST_UPDATE_STATUS")
     public ResponseEntity<BookRequestResponse> updateStatus(
             @PathVariable UUID id,
@@ -118,10 +109,8 @@ public class BookRequestController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete book request", description = "Removes a book request from the system by id")
-    @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Book request successfully deleted"),
-            @ApiResponse(responseCode = "404", description = "Book request not found")
-    })
+    @ApiResponse(responseCode = "204", description = "Book request successfully deleted")
+    @ApiResponse(responseCode = "404", description = "Book request not found")
     @AuditRequest("BOOK_REQUEST_DELETE")
     public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
         service.delete(id);

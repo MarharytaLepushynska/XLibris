@@ -42,6 +42,10 @@ export async function requestJson<T>(
         Accept: 'application/json, application/problem+json',
     })
 
+    if (window.location.hostname.endsWith('.ngrok-free.dev')) {
+        headers.set('ngrok-skip-browser-warning', 'true')
+    }
+
     if (options.body !== undefined) {
         headers.set('Content-Type', 'application/json')
     }

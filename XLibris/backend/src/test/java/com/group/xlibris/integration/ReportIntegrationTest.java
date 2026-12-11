@@ -194,9 +194,10 @@ class ReportIntegrationTest {
                 .query()
                 .singleRow();
 
-        assertThat(row.get("title")).isEqualTo("Torn cover");
-        assertThat(row.get("type")).isEqualTo("DAMAGED_BOOK");
-        assertThat(row.get("status")).isEqualTo("PENDING");
+        assertThat(row)
+                .containsEntry("title", "Torn cover")
+                .containsEntry("type", "DAMAGED_BOOK")
+                .containsEntry("status", "PENDING");
         assertThat(row.get("reporter_id").toString())
                 .isEqualToIgnoringCase(reporterId.toString());
         assertThat(row.get("target_user_id").toString())
@@ -329,10 +330,10 @@ class ReportIntegrationTest {
                 .query()
                 .singleRow();
 
-        assertThat(row.get("status")).isEqualTo("RESOLVED");
-        assertThat(row.get("moderator_comment"))
-                .isEqualTo("Warning issued to the user");
-        assertThat(row.get("moderator_verdict")).isEqualTo("WARNING");
+        assertThat(row)
+                .containsEntry("status", "RESOLVED")
+                .containsEntry("moderator_comment", "Warning issued to the user")
+                .containsEntry("moderator_verdict", "WARNING");
     }
 
     @Test
@@ -398,9 +399,10 @@ class ReportIntegrationTest {
                 .query()
                 .singleRow();
 
-        assertThat(row.get("title")).isEqualTo("Updated title");
-        assertThat(row.get("type")).isEqualTo("OVERDUE_RETURN");
-        assertThat(row.get("description")).isEqualTo("Updated description");
+        assertThat(row)
+                .containsEntry("title", "Updated title")
+                .containsEntry("type", "OVERDUE_RETURN")
+                .containsEntry("description", "Updated description");
     }
 
     @Test

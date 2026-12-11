@@ -189,3 +189,16 @@ button:active,
     filter: brightness(0.88);
     transform: translateY(1px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .add-button {
+        transition: none;
+    }
+
+    .add-button:hover,
+    button:active,
+    .add-button:active,
+    .edit-button:active {
+        transform: none;
+    }
+}

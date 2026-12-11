@@ -318,21 +318,6 @@ public class BookAnalysisServiceImpl implements BookAnalysisService {
         return hasLetter;
     }
 
-    private static String capitalizeFirstLetter(String value) {
-        for (int i = 0; i < value.length(); ) {
-            int codePoint = value.codePointAt(i);
-            if (Character.isLetter(codePoint)) {
-                int end = i + Character.charCount(codePoint);
-                return value.substring(0, i)
-                        + new String(Character.toChars(Character.toUpperCase(codePoint)))
-                        + value.substring(end);
-            }
-            i += Character.charCount(codePoint);
-        }
-
-        return value;
-    }
-
     private static boolean isBlank(String s) {
         return s == null || s.isBlank();
     }

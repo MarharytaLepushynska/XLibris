@@ -32,6 +32,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfiguration {
+    private static final String ADMIN_ROLE = "ADMIN";
+    private static final String MODERATOR_ROLE = "MODERATOR";
+    private static final String REPORT_BY_ID_PATH = "/api/reports/*";
+    private static final String USERS_PATH = "/api/users";
 
     @Bean
     @Order(1)
@@ -71,7 +75,7 @@ public class SecurityConfiguration {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
+                        .requestMatchers(HttpMethod.POST, USERS_PATH).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/ai/book-recognition")
                         .hasRole("USER")
@@ -97,36 +101,36 @@ public class SecurityConfiguration {
                         .hasRole("USER")
 
                         .requestMatchers("/api/users/*/admin")
-                        .hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/users")
-                        .hasAnyRole("MODERATOR", "ADMIN")
+                        .hasRole(ADMIN_ROLE)
+                        .requestMatchers(HttpMethod.GET, USERS_PATH)
+                        .hasAnyRole(MODERATOR_ROLE, ADMIN_ROLE)
                         .requestMatchers(HttpMethod.DELETE, "/api/users/*")
-                        .hasRole("ADMIN")
+                        .hasRole(ADMIN_ROLE)
 
                         .requestMatchers(HttpMethod.POST, "/api/loans/*/reports")
                         .hasRole("USER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/reports/*")
+                        .requestMatchers(HttpMethod.PATCH, REPORT_BY_ID_PATH)
                         .hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/reports/mine")
                         .hasRole("USER")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/reports",
-                                "/api/reports/*",
+                                REPORT_BY_ID_PATH,
                                 "/api/loans/*/reports")
-                        .hasAnyRole("MODERATOR", "ADMIN")
+                        .hasAnyRole(MODERATOR_ROLE, ADMIN_ROLE)
                         .requestMatchers(HttpMethod.PATCH,
                                 "/api/reports/*/review",
                                 "/api/reports/*/resolution")
-                        .hasRole("MODERATOR")
-                        .requestMatchers(HttpMethod.DELETE, "/api/reports/*")
-                        .hasRole("ADMIN")
+                        .hasRole(MODERATOR_ROLE)
+                        .requestMatchers(HttpMethod.DELETE, REPORT_BY_ID_PATH)
+                        .hasRole(ADMIN_ROLE)
 
 
                         .requestMatchers(HttpMethod.PATCH, "/api/users/*/status")
-                        .hasAnyRole("ADMIN", "MODERATOR")
+                        .hasAnyRole(ADMIN_ROLE, MODERATOR_ROLE)
 
-                        .requestMatchers(HttpMethod.GET, "/api/users", "/api/users/moderation")
-                        .hasAnyRole("MODERATOR", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, USERS_PATH, "/api/users/moderation")
+                        .hasAnyRole(MODERATOR_ROLE, ADMIN_ROLE)
 
                         .requestMatchers(HttpMethod.GET, "/api/book-requests/mine")
                         .hasRole("USER")
@@ -140,11 +144,11 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PATCH, "/api/loans/*/return")
                         .hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/loans", "/api/loans/overdue")
-                        .hasAnyRole("MODERATOR", "ADMIN")
+                        .hasAnyRole(MODERATOR_ROLE, ADMIN_ROLE)
                         .requestMatchers(HttpMethod.POST, "/api/loans")
-                        .hasRole("ADMIN")
+                        .hasRole(ADMIN_ROLE)
                         .requestMatchers(HttpMethod.DELETE, "/api/loans/*")
-                        .hasRole("ADMIN")
+                        .hasRole(ADMIN_ROLE)
 
                         .anyRequest().authenticated())
 

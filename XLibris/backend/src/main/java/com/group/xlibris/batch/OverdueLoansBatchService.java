@@ -7,6 +7,7 @@ import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.batch.core.step.StepExecution;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -48,12 +49,12 @@ public class OverdueLoansBatchService {
 
         long readCount = execution.getStepExecutions()
                 .stream()
-                .mapToLong(step -> step.getReadCount())
+                .mapToLong(StepExecution::getReadCount)
                 .sum();
 
         long writeCount = execution.getStepExecutions()
                 .stream()
-                .mapToLong(step -> step.getWriteCount())
+                .mapToLong(StepExecution::getWriteCount)
                 .sum();
 
         Map<String, Object> result = new LinkedHashMap<>();

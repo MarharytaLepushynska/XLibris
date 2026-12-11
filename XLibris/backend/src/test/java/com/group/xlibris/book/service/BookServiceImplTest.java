@@ -354,7 +354,8 @@ class BookServiceImplTest {
     void deleteBook_shouldThrowAccessDenied_whenNotOwner() {
         when(bookRepository.findById(bookId)).thenReturn(Optional.of(book));
 
-        assertThatThrownBy(() -> bookService.deleteBook(bookId, UUID.randomUUID()))
+        UUID anotherUserId = UUID.randomUUID();
+        assertThatThrownBy(() -> bookService.deleteBook(bookId, anotherUserId))
                 .isInstanceOf(AccessDeniedException.class);
 
         verify(bookRepository, never()).delete(any(Book.class));

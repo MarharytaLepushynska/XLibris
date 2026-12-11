@@ -322,7 +322,7 @@ public class BookServiceImpl implements BookService {
         try {
             bookRepository.delete(book);
             bookRepository.flush();
-        } catch (DataIntegrityViolationException ex) {
+        } catch (DataIntegrityViolationException _) {
             throw new BookInUseException("Book has requests or loans and cannot be deleted");
         }
 

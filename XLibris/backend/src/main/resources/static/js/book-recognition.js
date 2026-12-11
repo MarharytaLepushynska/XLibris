@@ -11,7 +11,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const setStatus = (message, type = '') => {
         status.textContent = message;
-        status.className = `ai-recognition-message${type ? ` is-${type}` : ''}`;
+        status.className = 'ai-recognition-message';
+        if (type) {
+            status.classList.add(`is-${type}`);
+        }
     };
 
     button.addEventListener('click', () => {

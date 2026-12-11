@@ -130,27 +130,19 @@ class OverdueLoansBatchIntegrationTest {
 
         var firstRun = batchService.runJob();
 
-        assertThat(firstRun.get("status"))
-                .isEqualTo("COMPLETED");
-
-        assertThat(firstRun.get("readCount"))
-                .isEqualTo(2L);
-
-        assertThat(firstRun.get("writeCount"))
-                .isEqualTo(2L);
+        assertThat(firstRun)
+                .containsEntry("status", "COMPLETED")
+                .containsEntry("readCount", 2L)
+                .containsEntry("writeCount", 2L);
 
         assertThat(countReminders()).isEqualTo(2);
 
         var secondRun = batchService.runJob();
 
-        assertThat(secondRun.get("status"))
-                .isEqualTo("COMPLETED");
-
-        assertThat(secondRun.get("readCount"))
-                .isEqualTo(0L);
-
-        assertThat(secondRun.get("writeCount"))
-                .isEqualTo(0L);
+        assertThat(secondRun)
+                .containsEntry("status", "COMPLETED")
+                .containsEntry("readCount", 0L)
+                .containsEntry("writeCount", 0L);
 
         assertThat(countReminders()).isEqualTo(2);
     }
@@ -209,14 +201,10 @@ class OverdueLoansBatchIntegrationTest {
 
         var firstRun = batchService.runJob();
 
-        assertThat(firstRun.get("status"))
-                .isEqualTo("COMPLETED");
-
-        assertThat(firstRun.get("readCount"))
-                .isEqualTo(4L);
-
-        assertThat(firstRun.get("writeCount"))
-                .isEqualTo(4L);
+        assertThat(firstRun)
+                .containsEntry("status", "COMPLETED")
+                .containsEntry("readCount", 4L)
+                .containsEntry("writeCount", 4L);
 
         assertThat(countReminders()).isEqualTo(2);
 
@@ -224,14 +212,10 @@ class OverdueLoansBatchIntegrationTest {
 
         var secondRun = batchService.runJob();
 
-        assertThat(secondRun.get("status"))
-                .isEqualTo("COMPLETED");
-
-        assertThat(secondRun.get("readCount"))
-                .isEqualTo(0L);
-
-        assertThat(secondRun.get("writeCount"))
-                .isEqualTo(0L);
+        assertThat(secondRun)
+                .containsEntry("status", "COMPLETED")
+                .containsEntry("readCount", 0L)
+                .containsEntry("writeCount", 0L);
 
         assertThat(countReminders()).isEqualTo(2);
 

@@ -19,7 +19,7 @@ public class WebSecurityConfiguration {
 
     @Bean
     @Order(2)
-    public SecurityFilterChain webFilterChain(HttpSecurity http, UserService userService) throws Exception {
+    public SecurityFilterChain webFilterChain(HttpSecurity http, UserService userService) {
         var paths = PathPatternRequestMatcher.withDefaults();
 
         var blockedAccountFilter = new BlockedAccountFilter(

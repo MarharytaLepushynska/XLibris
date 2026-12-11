@@ -1,6 +1,5 @@
 package com.group.xlibris.web;
 
-import com.group.xlibris.audit.AuditAspect;
 import com.group.xlibris.audit.AuditLogService;
 import com.group.xlibris.audit.AuditRequest;
 import com.group.xlibris.book.BookInUseException;
@@ -52,7 +51,7 @@ public class GlobalExceptionHandler {
     private final ValidatorService validatorService;
     private final AuditLogService auditLogService;
     private final ObjectMapper objectMapper;
-    private static final Logger log  = LoggerFactory.getLogger(AuditAspect.class);
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     public GlobalExceptionHandler(ValidatorService validatorService, AuditLogService auditLogService, ObjectMapper objectMapper) {
         this.validatorService = validatorService;
